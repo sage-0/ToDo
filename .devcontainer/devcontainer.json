@@ -1,0 +1,17 @@
+{
+	"name": "Ubuntu",
+	"build": {
+		"dockerfile": "Dockerfile"
+	},
+	"remoteUser": "vscode",
+	"updateRemoteUserUID": true,
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"golang.go",
+				"biomejs.biome"
+			]
+		}
+	},
+	"runArgs": ["--network", "host"]// 必要に応じて変更させる
+}
