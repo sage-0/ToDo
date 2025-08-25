@@ -144,13 +144,22 @@ export function TodoManagementPage({ onLogout, onError }: TodoManagementPageProp
       <div className="max-w-6xl mx-auto">
         {/* ヘッダー */}
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-800">ToDo管理画面</h1>
-          <div className="space-x-2">
+          <div className="flex items-center space-x-4">
+            <Button 
+              variant="outline"
+              className="border-gray-300 text-gray-700 hover:bg-gray-50"
+            >
+              編集
+            </Button>
+            <h1 className="text-3xl font-bold text-gray-800">ToDo管理画面</h1>
+          </div>
+          <div className="flex items-center space-x-2">
             <Button 
               onClick={() => setShowAddForm(!showAddForm)}
-              className="bg-blue-500 hover:bg-blue-600"
+              className="bg-blue-500 hover:bg-blue-600 rounded-full w-10 h-10 p-0 flex items-center justify-center"
+              title="新規作成"
             >
-              {showAddForm ? "キャンセル" : "新規作成"}
+              ➕
             </Button>
             <Button 
               onClick={onLogout}
