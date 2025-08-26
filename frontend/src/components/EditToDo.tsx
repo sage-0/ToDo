@@ -145,7 +145,7 @@ export function EditToDo({ todos, onBack, onDeleteTodo, onEditTodo }: EditToDoPr
                           onClick={() => onEditTodo(todo)}
                           className="bg-green-500 hover:bg-green-600 text-white px-4 py-2"
                         >
-                          変更
+                          編集
                         </Button>
                         <Button
                           onClick={() => onDeleteTodo(todo.id)}
