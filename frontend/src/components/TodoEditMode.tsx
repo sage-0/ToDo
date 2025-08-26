@@ -1,25 +1,16 @@
 import { useState } from "react";
-import { Button } from "./components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "./components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { Todo } from "../App";
 
-interface Todo {
-  id: number;
-  title: string;
-  description: string;
-  priority: string;
-  status: string;
-  created_at: string;
-  updated_at: string;
-}
-
-interface EditToDoProps {
+interface TodoEditModeProps {
   todos: Todo[];
   onBack: () => void;
   onDeleteTodo: (id: number) => void;
   onEditTodo: (todo: Todo) => void;
 }
 
-export function EditToDo({ todos, onBack, onDeleteTodo, onEditTodo }: EditToDoProps) {
+export function TodoEditMode({ todos, onBack, onDeleteTodo, onEditTodo }: TodoEditModeProps) {
   const [draggedTodo, setDraggedTodo] = useState<Todo | null>(null);
   const [dragOffset, setDragOffset] = useState(0);
 

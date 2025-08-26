@@ -1,148 +1,87 @@
-import { useState, useEffect } from "react";
+import React from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
-interface Todo {
-  id: number;
-  title: string;
-  description: string;
-  priority: string;
-  status: string;
-  created_at: string;
-  updated_at: string;
-}
+import { Card, CardContent } from "@/components/ui/card";
+import type { Todo } from "../App";
 
 interface TodoManagementPageProps {
-  onCreateToDo: () => void;
+  todos: Todo[];
+  onEditMode: () => void;
 }
 
-export function TodoManagementPage({ onCreateToDo }: TodoManagementPageProps) {
-  const [todos, setTodos] = useState<Todo[]>([]);
-
-  useEffect(() => {
-    fetchTodos();
-  }, []);
-
-  const fetchTodos = async () => {
-    try {
-      const response = await fetch("http://localhost:8080/todo");
-      if (response.ok) {
-        const data = await response.json();
-        // dataがnullまたはundefinedの場合は空配列をセット
-        setTodos(Array.isArray(data) ? data : []);
-      }
-    } catch (error) {
-      console.error("Failed to fetch todos:", error);
-      // エラーの場合も空配列をセット
-      setTodos([]);
-    }
-  };
-
-  const handleToggleStatus = async (todo: Todo) => {
-    // ステータスの切り替え: 未完了 ⇔ 完了
-    const newStatus = todo.status === "完了" ? "未完了" : "完了";
-
-    try {
-      const response = await fetch(`http://localhost:8080/todo/${todo.id}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          status: newStatus,
-        }),
-      });
-      if (response.ok) {
-        await fetchTodos();
-      }
-    } catch (error) {
-      console.error("ToDo status update failed:", error);
-    }
-  };
-
+export function TodoManagementPage({ todos, onEditMode }: TodoManagementPageProps) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-4xl mx-auto">
         {/* ヘッダー */}
         <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center space-x-4">
-            <Button 
-              variant="outline"
-              className="border-gray-300 text-gray-700 hover:bg-gray-50"
-            >
-              編集
-            </Button>
-            <h1 className="text-3xl font-bold text-gray-800">ToDo管理画面</h1>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Button 
-              onClick={onCreateToDo}
-              className="bg-blue-500 hover:bg-blue-600 rounded-full w-10 h-10 p-0 flex items-center justify-center"
-              title="新規作成"
-            >
-              ➕
-            </Button>
-          </div>
+          <h1 className="text-3xl font-bold text-gray-800">ToDo一覧</h1>
+          <Button 
+            onClick={onEditMode}
+            className="bg-white border border-black text-black hover:bg-gray-100"
+          >
+            編集
+          </Button>
         </div>
 
         {/* ToDo一覧 */}
-        <Card>
-          <CardHeader>
-            <CardTitle>ToDo一覧</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {!todos || todos.length === 0 ? (
-              <p className="text-gray-500 text-center py-8">ToDoが登録されていません。</p>
-            ) : (
-              <div className="space-y-4">
-                {todos.map((todo) => (
-                  <div key={todo.id} className={`border rounded-lg p-4 shadow-sm ${
-                    todo.status === '完了' ? 'bg-gray-100' : 'bg-white'
+        <div className="space-y-4">
+          {todos.map((todo) => (
+            <Card key={todo.id} className="shadow-sm hover:shadow-md transition-shadow">
+              <CardContent className="p-4">
+                <div className={`flex items-start gap-4 ${
+                  todo.status === '完了' ? 'opacity-60' : ''
+                }`}>
+                  {/* チェックマーク */}
+                  <div className={`flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center ${
+                    todo.status === '完了' 
+                      ? 'bg-green-500 border-green-500 text-white' 
+                      : 'border-gray-300'
                   }`}>
-                    <div className="flex items-start gap-4">
-                      {/* チェックマーク */}
-                      <button
-                        onClick={() => handleToggleStatus(todo)}
-                        className={`flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all duration-200 hover:scale-110 ${
-                          todo.status === '完了' 
-                            ? 'bg-green-500 border-green-500 text-white' 
-                            : 'border-gray-300 hover:border-green-400'
-                        }`}
-                        title={`現在: ${todo.status} - クリックでステータス変更`}
-                      >
-                        {todo.status === '完了' && (
-                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                          </svg>
-                        )}
-                      </button>
-                      
-                      {/* タスク内容 */}
-                      <div className="flex-1">
-                        <h3 className={`font-semibold text-lg ${todo.status === '完了' ? 'line-through text-gray-500' : ''}`}>
-                          {todo.title}
-                        </h3>
-                        <p className={`mt-1 ${todo.status === '完了' ? 'line-through text-gray-400' : 'text-gray-600'}`}>
-                          {todo.description}
-                        </p>
-                        <div className="flex gap-4 mt-2 text-sm">
-                          <span className={`px-2 py-1 rounded ${
-                            todo.priority === 'High' ? 'bg-red-100 text-red-800' :
-                            todo.priority === 'Medium' ? 'bg-yellow-100 text-yellow-800' :
-                            'bg-green-100 text-green-800'
-                          }`}>
-                            {todo.priority}
-                          </span>
-                        </div>
-                      </div>
-
+                    {todo.status === '完了' && (
+                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      </svg>
+                    )}
+                  </div>
+                  
+                  {/* タスク内容 */}
+                  <div className="flex-1">
+                    <h3 className={`font-semibold text-lg ${
+                      todo.status === '完了' ? 'line-through text-gray-500' : ''
+                    }`}>
+                      {todo.title}
+                    </h3>
+                    <p className={`mt-1 ${
+                      todo.status === '完了' ? 'line-through text-gray-400' : 'text-gray-600'
+                    }`}>
+                      {todo.description}
+                    </p>
+                    <div className="flex gap-4 mt-2 text-sm">
+                      <span className={`px-2 py-1 rounded ${
+                        todo.priority === 'High' ? 'bg-red-100 text-red-800' :
+                        todo.priority === 'Medium' ? 'bg-yellow-100 text-yellow-800' :
+                        'bg-green-100 text-green-800'
+                      }`}>
+                        {todo.priority}
+                      </span>
+                      <span className="text-gray-500">
+                        作成: {new Date(todo.created_at).toLocaleDateString()}
+                      </span>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+
+          {todos.length === 0 && (
+            <Card>
+              <CardContent className="p-8 text-center">
+                <p className="text-gray-500">タスクがありません</p>
+              </CardContent>
+            </Card>
+          )}
+        </div>
       </div>
     </div>
   );
