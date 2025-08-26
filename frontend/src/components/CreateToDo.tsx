@@ -1,191 +1,179 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-interface Todo {
-  id: number;
-  title: string;
-  description: string;
-  priority: string;
-  status: string;
-  created_at: string;
-  updated_at: string;
-}
-
-interface TodoFormPageProps {
-  todoId?: number;
-  onBack: () => void;
-  onError: (error: string) => void;
-}
-
 interface CreateToDoProps {
-  onBack?: () => void;
-  onError?: (error: string) => void;
+  onBack: () => void;
 }
 
-export function TodoFormPage({ todoId, onBack, onError }: TodoFormPageProps) {
-  const [todo, setTodo] = useState({
+export function CreateToDo({ onBack }: CreateToDoProps) {
+  const [formData, setFormData] = useState({
     title: "",
     description: "",
-    priority: "Medium",
+    priority: "Medium" as "High" | "Medium" | "Low",
+    status: "未完了" as "未完了" | "完了"
   });
-  const [loading, setLoading] = useState(false);
-  const isEdit = todoId !== undefined;
 
-  useEffect(() => {
-    if (isEdit) {
-      fetchTodo();
-    }
-  }, [todoId]);
-
-  const fetchTodo = async () => {
-    try {
-      const response = await fetch(`http://localhost:8080/todo/${todoId}`);
-      if (response.ok) {
-        const data = await response.json();
-        setTodo({
-          title: data.title,
-          description: data.description,
-          priority: data.priority,
-        });
-      } else {
-        onError("ToDoの取得に失敗しました");
-      }
-    } catch (error) {
-      onError("ネットワークエラーが発生しました");
-    }
+  const handleInputChange = (field: string, value: string) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
+  const handleSubmit = async () => {
+    if (!formData.title.trim()) {
+      alert("タイトルを入力してください");
+      return;
+    }
 
+    // バックエンドがないため、モック処理
+    console.log("新規ToDo作成:", {
+      ...formData,
+      id: Date.now(), // 仮のID
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    });
+
+    // 本来のバックエンド処理（コメントアウト）
+    /*
     try {
-      const url = isEdit 
-        ? `http://localhost:8080/todo/${todoId}`
-        : "http://localhost:8080/todo";
-      
-      const method = isEdit ? "PATCH" : "POST";
-
-      const response = await fetch(url, {
-        method,
+      const response = await fetch("http://localhost:8080/todo", {
+        method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(todo),
+        body: JSON.stringify(formData),
       });
 
       if (response.ok) {
         onBack();
       } else {
-        onError(isEdit ? "ToDoの更新に失敗しました" : "ToDoの作成に失敗しました");
+        alert("ToDoの作成に失敗しました");
       }
     } catch (error) {
-      onError("ネットワークエラーが発生しました");
-    } finally {
-      setLoading(false);
+      alert("ネットワークエラーが発生しました");
     }
+    */
+
+    // 成功メッセージとページ遷移
+    alert("ToDoを作成しました");
+    onBack();
+  };
+
+  const handleCancel = () => {
+    onBack();
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
-      <div className="max-w-2xl mx-auto">
+      <div className="max-w-4xl mx-auto">
         {/* ヘッダー */}
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-800">
-            {isEdit ? "ToDo編集" : "ToDo新規作成"}
-          </h1>
-          <Button onClick={onBack} variant="outline">
-            一覧に戻る
-          </Button>
+          <div className="flex items-center space-x-4">
+            <Button 
+              onClick={onBack}
+              variant="outline"
+              className="border-gray-300 text-gray-700 hover:bg-gray-50"
+            >
+              ← 戻る
+            </Button>
+            <h1 className="text-3xl font-bold text-gray-800">新規ToDo作成</h1>
+          </div>
         </div>
 
-        {/* フォーム */}
+        {/* 作成フォーム */}
         <Card>
           <CardHeader>
-            <CardTitle>{isEdit ? "ToDoを編集" : "新しいToDoを作成"}</CardTitle>
+            <CardTitle>新しいタスクを作成</CardTitle>
           </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="title">タイトル</Label>
-                <Input
-                  id="title"
-                  value={todo.title}
-                  onChange={(e) => setTodo({ ...todo, title: e.target.value })}
-                  placeholder="ToDoのタイトルを入力"
-                  required
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="description">詳細</Label>
-                <Input
-                  id="description"
-                  value={todo.description}
-                  onChange={(e) => setTodo({ ...todo, description: e.target.value })}
-                  placeholder="ToDoの詳細を入力"
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="priority">優先度</Label>
-                <Select
-                  value={todo.priority}
-                  onValueChange={(value) => setTodo({ ...todo, priority: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="High">High</SelectItem>
-                    <SelectItem value="Medium">Medium</SelectItem>
-                    <SelectItem value="Low">Low</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div className="flex gap-2">
-                <Button 
-                  type="submit" 
-                  className="bg-green-500 hover:bg-green-600"
-                  disabled={loading}
-                >
-                  {loading ? "処理中..." : (isEdit ? "更新" : "作成")}
-                </Button>
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  onClick={onBack}
-                >
-                  キャンセル
-                </Button>
-              </div>
-            </form>
+          <CardContent className="space-y-6">
+            {/* タイトル */}
+            <div className="space-y-2">
+              <Label htmlFor="title" className="text-sm font-medium text-gray-700">
+                タイトル <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="title"
+                value={formData.title}
+                onChange={(e) => handleInputChange('title', e.target.value)}
+                placeholder="タスクのタイトルを入力してください"
+                className="w-full"
+                required
+              />
+            </div>
+
+            {/* 説明 */}
+            <div className="space-y-2">
+              <Label htmlFor="description" className="text-sm font-medium text-gray-700">
+                説明
+              </Label>
+              <textarea
+                id="description"
+                value={formData.description}
+                onChange={(e) => handleInputChange('description', e.target.value)}
+                placeholder="タスクの詳細な説明を入力してください"
+                className="w-full min-h-[100px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical"
+                rows={4}
+              />
+            </div>
+
+            {/* 優先度 */}
+            <div className="space-y-2">
+              <Label htmlFor="priority" className="text-sm font-medium text-gray-700">
+                優先度 <span className="text-red-500">*</span>
+              </Label>
+              <Select value={formData.priority} onValueChange={(value) => handleInputChange('priority', value)}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="優先度を選択してください" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="High">High (高)</SelectItem>
+                  <SelectItem value="Medium">Medium (中)</SelectItem>
+                  <SelectItem value="Low">Low (低)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* ステータス */}
+            <div className="space-y-2">
+              <Label htmlFor="status" className="text-sm font-medium text-gray-700">
+                ステータス <span className="text-red-500">*</span>
+              </Label>
+              <Select value={formData.status} onValueChange={(value) => handleInputChange('status', value)}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="ステータスを選択してください" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="未完了">未完了</SelectItem>
+                  <SelectItem value="完了">完了</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* アクションボタン */}
+            <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+              <Button
+                onClick={handleCancel}
+                variant="outline"
+                className="px-6 py-2"
+              >
+                キャンセル
+              </Button>
+              <Button
+                onClick={handleSubmit}
+                className="px-6 py-2 bg-blue-500 hover:bg-blue-600 text-white"
+                disabled={!formData.title.trim()}
+              >
+                作成
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
     </div>
-  );
-}
-
-export function CreateToDo({ onBack, onError }: CreateToDoProps = {}) {
-  const defaultOnBack = () => {
-    console.log("戻るボタンが押されました");
-  };
-  
-  const defaultOnError = (error: string) => {
-    console.error("エラー:", error);
-    alert(error);
-  };
-
-  return (
-    <TodoFormPage 
-      onBack={onBack || defaultOnBack}
-      onError={onError || defaultOnError}
-    />
   );
 }
