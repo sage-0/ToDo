@@ -98,9 +98,9 @@ export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoMana
           </div>
           <div className="flex items-center space-x-2">
             <Button 
-              onClick={() => setShowAddForm(!showAddForm)}
               className="bg-blue-500 hover:bg-blue-600 rounded-full w-10 h-10 p-0 flex items-center justify-center"
               title="新規作成"
+              onClick={onCreateToDo}
             >
               ➕
             </Button>
