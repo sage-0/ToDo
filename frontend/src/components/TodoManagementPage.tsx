@@ -1,9 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface Todo {
   id: number;
@@ -18,17 +15,11 @@ interface Todo {
 interface TodoManagementPageProps {
   onLogout: () => void;
   onError: (error: string) => void;
+  onCreateToDo: () => void;
 }
 
-export function TodoManagementPage({ onLogout, onError }: TodoManagementPageProps) {
+export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoManagementPageProps) {
   const [todos, setTodos] = useState<Todo[]>([]);
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
-  const [newTodo, setNewTodo] = useState({
-    title: "",
-    description: "",
-    priority: "Medium",
-  });
 
   useEffect(() => {
     fetchTodos();
@@ -36,7 +27,7 @@ export function TodoManagementPage({ onLogout, onError }: TodoManagementPageProp
 
   const fetchTodos = async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/todos");
+      const response = await fetch("http://localhost:8080/todo");
       if (response.ok) {
         const data = await response.json();
         setTodos(data || []);
@@ -48,58 +39,11 @@ export function TodoManagementPage({ onLogout, onError }: TodoManagementPageProp
     }
   };
 
-  const handleCreateTodo = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const response = await fetch("http://localhost:8080/api/todos", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(newTodo),
-      });
-
-      if (response.ok) {
-        await fetchTodos();
-        setNewTodo({ title: "", description: "", priority: "Medium" });
-        setShowAddForm(false);
-      } else {
-        onError("ToDoの作成に失敗しました");
-      }
-    } catch (error) {
-      onError("ネットワークエラーが発生しました");
-    }
-  };
-
-  const handleUpdateTodo = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingTodo) return;
-
-    try {
-      const response = await fetch(`http://localhost:8080/api/todos/${editingTodo.id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(editingTodo),
-      });
-
-      if (response.ok) {
-        await fetchTodos();
-        setEditingTodo(null);
-      } else {
-        onError("ToDoの更新に失敗しました");
-      }
-    } catch (error) {
-      onError("ネットワークエラーが発生しました");
-    }
-  };
-
   const handleDeleteTodo = async (id: number) => {
     if (!confirm("このToDoを削除しますか？")) return;
 
     try {
-      const response = await fetch(`http://localhost:8080/api/todos/${id}`, {
+      const response = await fetch(`http://localhost:8080/todo/${id}`, {
         method: "DELETE",
       });
 
@@ -118,13 +62,12 @@ export function TodoManagementPage({ onLogout, onError }: TodoManagementPageProp
     const newStatus = todo.status === "完了" ? "未完了" : "完了";
 
     try {
-      const response = await fetch(`http://localhost:8080/api/todos/${todo.id}`, {
-        method: "PUT",
+      const response = await fetch(`http://localhost:8080/todo/${todo.id}`, {
+        method: "PATCH",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          ...todo,
           status: newStatus,
         }),
       });
@@ -169,60 +112,6 @@ export function TodoManagementPage({ onLogout, onError }: TodoManagementPageProp
             </Button>
           </div>
         </div>
-
-        {/* 新規作成フォーム */}
-        {showAddForm && (
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle>ToDo新規作成</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleCreateTodo} className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="title">タイトル</Label>
-                    <Input
-                      id="title"
-                      value={newTodo.title}
-                      onChange={(e) => setNewTodo({ ...newTodo, title: e.target.value })}
-                      placeholder="ToDoのタイトルを入力"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="priority">優先度</Label>
-                    <Select
-                      value={newTodo.priority}
-                      onValueChange={(value) => setNewTodo({ ...newTodo, priority: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="High">High</SelectItem>
-                        <SelectItem value="Medium">Medium</SelectItem>
-                        <SelectItem value="Low">Low</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="description">詳細</Label>
-                  <Input
-                    id="description"
-                    value={newTodo.description}
-                    onChange={(e) => setNewTodo({ ...newTodo, description: e.target.value })}
-                    placeholder="ToDoの詳細を入力"
-                  />
-                </div>
-                <Button type="submit" className="bg-green-500 hover:bg-green-600">
-                  作成
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-        )}
-
 
         {/* ToDo一覧 */}
         <Card>
@@ -277,13 +166,6 @@ export function TodoManagementPage({ onLogout, onError }: TodoManagementPageProp
                       
                       {/* アクションボタン */}
                       <div className="flex-shrink-0 space-x-2">
-                        <Button
-                          size="sm"
-                          onClick={() => setEditingTodo(todo)}
-                          className="bg-blue-500 hover:bg-blue-600"
-                        >
-                          編集
-                        </Button>
                         <Button
                           size="sm"
                           variant="destructive"
