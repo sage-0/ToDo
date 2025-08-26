@@ -136,22 +136,6 @@ export function EditTask({ todo, onBack, onSave }: EditTaskProps) {
               </Select>
             </div>
 
-            {/* 作成日時・更新日時 */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label className="text-sm font-medium text-gray-700">作成日時</Label>
-                <div className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-md text-gray-600">
-                  {new Date(todo.created_at).toLocaleString('ja-JP')}
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label className="text-sm font-medium text-gray-700">最終更新日時</Label>
-                <div className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-md text-gray-600">
-                  {new Date(todo.updated_at).toLocaleString('ja-JP')}
-                </div>
-              </div>
-            </div>
-
             {/* アクションボタン */}
             <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
               <Button
