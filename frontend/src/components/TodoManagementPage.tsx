@@ -1,98 +1,25 @@
-import { useState, useEffect } from "react";
+import React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
+// 型定義の統一
 interface Todo {
   id: number;
   title: string;
   description: string;
-  priority: string;
-  status: string;
+  priority: "High" | "Medium" | "Low";
+  status: "未完了" | "完了";
   created_at: string;
   updated_at: string;
 }
 
+// feat/todo-statusブランチ: 完了状態管理のみに特化
 interface TodoManagementPageProps {
-  onLogout: () => void;
-  onError: (error: string) => void;
-  onCreateToDo: () => void;
+  todos: Todo[];
+  setTodos: React.Dispatch<React.SetStateAction<Todo[]>>;
 }
 
-export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoManagementPageProps) {
-  const [todos, setTodos] = useState<Todo[]>([
-    {
-      id: 1,
-      title: "サンプルタスク1",
-      description: "これは未完了のサンプルタスクです",
-      priority: "High",
-      status: "未完了",
-      created_at: "2025-08-26T10:00:00Z",
-      updated_at: "2025-08-26T10:00:00Z"
-    },
-    {
-      id: 2,
-      title: "サンプルタスク2",
-      description: "これは完了済みのサンプルタスクです",
-      priority: "Medium",
-      status: "完了",
-      created_at: "2025-08-26T09:00:00Z",
-      updated_at: "2025-08-26T11:00:00Z"
-    },
-    {
-      id: 3,
-      title: "サンプルタスク3",
-      description: "これも未完了のサンプルタスクです",
-      priority: "Low",
-      status: "未完了",
-      created_at: "2025-08-26T08:00:00Z",
-      updated_at: "2025-08-26T08:00:00Z"
-    }
-  ]);
-
-  useEffect(() => {
-    // fetchTodos(); // バックエンドがないため無効化
-  }, []);
-
-  const fetchTodos = async () => {
-    // バックエンドがないため、コメントアウト
-    /*
-    try {
-      const response = await fetch("http://localhost:8080/todo");
-      if (response.ok) {
-        const data = await response.json();
-        setTodos(Array.isArray(data) ? data : []);
-      } else {
-        console.error("ToDoの取得に失敗しました");
-      }
-    } catch (error) {
-      console.error("ネットワークエラーが発生しました", error);
-    }
-    */
-  };
-
-  const handleDeleteTodo = async (id: number) => {
-    if (!confirm("このToDoを削除しますか？")) return;
-
-    // バックエンドがないため、ローカル状態を直接更新
-    setTodos(prevTodos => prevTodos.filter(todo => todo.id !== id));
-
-    // 本来のバックエンド処理（コメントアウト）
-    /*
-    try {
-      const response = await fetch(`http://localhost:8080/todo/${id}`, {
-        method: "DELETE",
-      });
-
-      if (response.ok) {
-        await fetchTodos();
-      } else {
-        console.error("ToDoの削除に失敗しました");
-      }
-    } catch (error) {
-      console.error("ネットワークエラーが発生しました");
-    }
-    */
-  };
+export function TodoManagementPage({ todos, setTodos }: TodoManagementPageProps) {
 
   const handleToggleStatus = async (todo: Todo) => {
     // ステータスの切り替え: 未完了 ⇔ 完了
@@ -123,10 +50,10 @@ export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoMana
       if (response.ok) {
         await fetchTodos();
       } else {
-        console.error("ステータスの更新に失敗しました");
+        alert("ステータスの更新に失敗しました");
       }
     } catch (error) {
-      console.error("ネットワークエラーが発生しました", error);
+      alert("ネットワークエラーが発生しました");
     }
     */
   };
@@ -134,32 +61,9 @@ export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoMana
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
       <div className="max-w-6xl mx-auto">
-        {/* ヘッダー */}
+        {/* ヘッダー: feat/todo-statusブランチでは完了状態管理のみ */}
         <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center space-x-4">
-            <Button 
-              variant="outline"
-              className="border-gray-300 text-gray-700 hover:bg-gray-50"
-            >
-              編集
-            </Button>
-            <h1 className="text-3xl font-bold text-gray-800">ToDo管理画面</h1>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Button 
-              onClick={onCreateToDo}
-              className="bg-blue-500 hover:bg-blue-600 rounded-full w-10 h-10 p-0 flex items-center justify-center"
-              title="新規作成"
-            >
-              ➕
-            </Button>
-            <Button 
-              onClick={onLogout}
-              variant="outline"
-            >
-              ログアウト
-            </Button>
-          </div>
+          <h1 className="text-3xl font-bold text-gray-800">ToDo</h1>
         </div>
 
         {/* ToDo一覧 */}
@@ -211,17 +115,6 @@ export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoMana
                             {todo.priority}
                           </span>
                         </div>
-                      </div>
-                      
-                      {/* アクションボタン */}
-                      <div className="flex-shrink-0 space-x-2">
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => handleDeleteTodo(todo.id)}
-                        >
-                          削除
-                        </Button>
                       </div>
                     </div>
                   </div>

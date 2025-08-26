@@ -1,45 +1,54 @@
 import { useState } from "react";
 import { TodoManagementPage } from "./components/TodoManagementPage";
-import { CreateToDo } from "./components/CreateToDo";
 import "./index.css";
 
-type AppState = 'login' | 'todo' | 'error' | 'create';
+// 型定義の統一
+interface Todo {
+  id: number;
+  title: string;
+  description: string;
+  priority: "High" | "Medium" | "Low";
+  status: "未完了" | "完了";
+  created_at: string;
+  updated_at: string;
+}
 
 export function App() {
-  const [currentState, setCurrentState] = useState<AppState>('todo');
-
-  const handleCreateTodo = () => {
-    // 新規作成処理
-    setCurrentState('create');
-  };
-
-  const handleBackToTodo = () => {
-    setCurrentState('todo');
-  };
-
-  const handleError = (error: string) => {
-    console.error("エラー:", error);
-    alert(error);
-    setCurrentState('todo'); // エラー後は一覧画面に戻る
-  };
+  const [todos, setTodos] = useState<Todo[]>([
+    {
+      id: 1,
+      title: "サンプルタスク1",
+      description: "これは未完了のサンプルタスクです",
+      priority: "High",
+      status: "未完了",
+      created_at: "2025-08-26T10:00:00Z",
+      updated_at: "2025-08-26T10:00:00Z"
+    },
+    {
+      id: 2,
+      title: "サンプルタスク2", 
+      description: "これは完了済みのサンプルタスクです",
+      priority: "Medium",
+      status: "完了",
+      created_at: "2025-08-26T09:00:00Z",
+      updated_at: "2025-08-26T11:00:00Z"
+    },
+    {
+      id: 3,
+      title: "サンプルタスク3",
+      description: "これも未完了のサンプルタスクです",
+      priority: "Low", 
+      status: "未完了",
+      created_at: "2025-08-26T08:00:00Z",
+      updated_at: "2025-08-26T08:00:00Z"
+    }
+  ]);
 
   return (
-    <>
-      {currentState === 'todo' && (
-        <TodoManagementPage
-          onLogout={() => setCurrentState('login')}
-          onError={() => setCurrentState('error')}
-          onCreateToDo={handleCreateTodo}
-        />
-      )}
-      {currentState === 'create' && (
-        <CreateToDo 
-          onBack={handleBackToTodo}
-          onError={handleError}
-        />
-      )}
-      {/* You can add other page renders here based on currentState */}
-    </>
+    <TodoManagementPage
+      todos={todos}
+      setTodos={setTodos}
+    />
   );
 }
 
