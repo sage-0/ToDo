@@ -91,7 +91,7 @@ export function EditTask({ todo, onBack, onSave }: EditTaskProps) {
             {/* 説明 */}
             <div className="space-y-2">
               <Label htmlFor="description" className="text-sm font-medium text-gray-700">
-                説明
+                詳細
               </Label>
               <textarea
                 id="description"
@@ -116,22 +116,6 @@ export function EditTask({ todo, onBack, onSave }: EditTaskProps) {
                   <SelectItem value="High">High (高)</SelectItem>
                   <SelectItem value="Medium">Medium (中)</SelectItem>
                   <SelectItem value="Low">Low (低)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* ステータス */}
-            <div className="space-y-2">
-              <Label htmlFor="status" className="text-sm font-medium text-gray-700">
-                ステータス <span className="text-red-500">*</span>
-              </Label>
-              <Select value={formData.status} onValueChange={(value) => handleInputChange('status', value)}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="ステータスを選択してください" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="未完了">未完了</SelectItem>
-                  <SelectItem value="完了">完了</SelectItem>
                 </SelectContent>
               </Select>
             </div>
