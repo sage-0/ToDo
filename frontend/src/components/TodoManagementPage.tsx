@@ -19,29 +19,65 @@ interface TodoManagementPageProps {
 }
 
 export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoManagementPageProps) {
-  const [todos, setTodos] = useState<Todo[]>([]);
+  const [todos, setTodos] = useState<Todo[]>([
+    {
+      id: 1,
+      title: "サンプルタスク1",
+      description: "これは未完了のサンプルタスクです",
+      priority: "High",
+      status: "未完了",
+      created_at: "2025-08-26T10:00:00Z",
+      updated_at: "2025-08-26T10:00:00Z"
+    },
+    {
+      id: 2,
+      title: "サンプルタスク2",
+      description: "これは完了済みのサンプルタスクです",
+      priority: "Medium",
+      status: "完了",
+      created_at: "2025-08-26T09:00:00Z",
+      updated_at: "2025-08-26T11:00:00Z"
+    },
+    {
+      id: 3,
+      title: "サンプルタスク3",
+      description: "これも未完了のサンプルタスクです",
+      priority: "Low",
+      status: "未完了",
+      created_at: "2025-08-26T08:00:00Z",
+      updated_at: "2025-08-26T08:00:00Z"
+    }
+  ]);
 
   useEffect(() => {
-    fetchTodos();
+    // fetchTodos(); // バックエンドがないため無効化
   }, []);
 
   const fetchTodos = async () => {
+    // バックエンドがないため、コメントアウト
+    /*
     try {
       const response = await fetch("http://localhost:8080/todo");
       if (response.ok) {
         const data = await response.json();
-        setTodos(data || []);
+        setTodos(Array.isArray(data) ? data : []);
       } else {
-        onError("ToDoの取得に失敗しました");
+        console.error("ToDoの取得に失敗しました");
       }
     } catch (error) {
-      onError("ネットワークエラーが発生しました");
+      console.error("ネットワークエラーが発生しました", error);
     }
+    */
   };
 
   const handleDeleteTodo = async (id: number) => {
     if (!confirm("このToDoを削除しますか？")) return;
 
+    // バックエンドがないため、ローカル状態を直接更新
+    setTodos(prevTodos => prevTodos.filter(todo => todo.id !== id));
+
+    // 本来のバックエンド処理（コメントアウト）
+    /*
     try {
       const response = await fetch(`http://localhost:8080/todo/${id}`, {
         method: "DELETE",
@@ -50,17 +86,29 @@ export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoMana
       if (response.ok) {
         await fetchTodos();
       } else {
-        onError("ToDoの削除に失敗しました");
+        console.error("ToDoの削除に失敗しました");
       }
     } catch (error) {
-      onError("ネットワークエラーが発生しました");
+      console.error("ネットワークエラーが発生しました");
     }
+    */
   };
 
   const handleToggleStatus = async (todo: Todo) => {
     // ステータスの切り替え: 未完了 ⇔ 完了
     const newStatus = todo.status === "完了" ? "未完了" : "完了";
 
+    // バックエンドがないため、ローカル状態を直接更新
+    setTodos(prevTodos => 
+      prevTodos.map(t => 
+        t.id === todo.id 
+          ? { ...t, status: newStatus }
+          : t
+      )
+    );
+
+    // 本来のバックエンド処理（コメントアウト）
+    /*
     try {
       const response = await fetch(`http://localhost:8080/todo/${todo.id}`, {
         method: "PATCH",
@@ -75,11 +123,12 @@ export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoMana
       if (response.ok) {
         await fetchTodos();
       } else {
-        onError("ステータスの更新に失敗しました");
+        console.error("ステータスの更新に失敗しました");
       }
     } catch (error) {
-      onError("ネットワークエラーが発生しました");
+      console.error("ネットワークエラーが発生しました", error);
     }
+    */
   };
 
   return (
