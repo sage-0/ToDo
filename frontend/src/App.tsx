@@ -1,17 +1,16 @@
 import { useState } from "react";
-import { LoginPage } from "./components/LoginPage";
+import { SignInPage } from "./components/LoginPage";
 import { TodoManagementPage } from "./components/TodoManagementPage";
-import { ErrorPage } from "./components/ErrorPage";
 import "./index.css";
 
-type AppState = 'login' | 'todo' | 'error';
+type AppState = 'signin' | 'todo' | 'error';
 
 export function App() {
-  const [currentState, setCurrentState] = useState<AppState>('login');
+  const [currentState, setCurrentState] = useState<AppState>('signin');
   const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<string>("");
 
-  const handleLogin = (authToken: string) => {
+  const handleSignIn = (authToken: string) => {
     setToken(authToken);
     setCurrentState('todo');
     setError("");
@@ -19,7 +18,7 @@ export function App() {
 
   const handleLogout = () => {
     setToken(null);
-    setCurrentState('login');
+    setCurrentState('signin');
     setError("");
   };
 
@@ -30,7 +29,7 @@ export function App() {
 
   const handleRetry = () => {
     setError("");
-    setCurrentState('login');
+    setCurrentState('signin');
   };
 
   const handleBack = () => {
@@ -38,19 +37,17 @@ export function App() {
     if (token) {
       setCurrentState('todo');
     } else {
-      setCurrentState('login');
+      setCurrentState('signin');
     }
   };
 
   switch (currentState) {
-    case 'login':
-      return <LoginPage onLogin={handleLogin} onError={handleError} />;
+    case 'signin':
+      return <SignInPage onSignIn={handleSignIn} onError={handleError} />;
     case 'todo':
       return <TodoManagementPage onLogout={handleLogout} onError={handleError} />;
-    case 'error':
-      return <ErrorPage error={error} onRetry={handleRetry} onBack={handleBack} />;
     default:
-      return <LoginPage onLogin={handleLogin} onError={handleError} />;
+      return <SignInPage onSignIn={handleSignIn} onError={handleError} />;
   }
 }
 

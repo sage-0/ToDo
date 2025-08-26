@@ -4,22 +4,22 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-interface LoginPageProps {
-  onLogin: (token: string) => void;
+interface SignInPageProps {
+  onSignIn: (token: string) => void;
   onError: (error: string) => void;
 }
 
-export function LoginPage({ onLogin, onError }: LoginPageProps) {
+export function SignInPage({ onSignIn, onError }: SignInPageProps) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
-      const response = await fetch("http://localhost:8080/api/login", {
+      const response = await fetch("http://localhost:8080/api/signin", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -29,10 +29,10 @@ export function LoginPage({ onLogin, onError }: LoginPageProps) {
 
       if (response.ok) {
         const data = await response.json();
-        onLogin(data.token);
+        onSignIn(data.token);
       } else {
         const errorData = await response.text();
-        onError(errorData || "ログインに失敗しました");
+        onError(errorData || "サインインに失敗しました");
       }
     } catch (error) {
       onError("ネットワークエラーが発生しました");
@@ -46,11 +46,11 @@ export function LoginPage({ onLogin, onError }: LoginPageProps) {
       <Card className="w-full max-w-md mx-4">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold text-gray-800">
-            ログイン画面
+            サインイン画面
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={handleSignIn} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="username">ユーザー名</Label>
               <Input
@@ -78,11 +78,11 @@ export function LoginPage({ onLogin, onError }: LoginPageProps) {
               className="w-full bg-green-500 hover:bg-green-600"
               disabled={isLoading}
             >
-              {isLoading ? "ログイン中..." : "ログイン"}
+              {isLoading ? "サインイン中..." : "サインイン"}
             </Button>
           </form>
           <div className="mt-4 text-sm text-gray-600 text-center">
-            <p>テスト用ログイン情報:</p>
+            <p>テスト用サインイン情報:</p>
             <p>ユーザー名: user / パスワード: password</p>
           </div>
         </CardContent>
