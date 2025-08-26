@@ -155,52 +155,6 @@ export function EditTask({ todo, onBack, onSave }: EditTaskProps) {
             </div>
           </CardContent>
         </Card>
-
-        {/* プレビュー */}
-        <Card className="mt-6">
-          <CardHeader>
-            <CardTitle>プレビュー</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className={`border rounded-lg p-4 shadow-sm ${
-              formData.status === '完了' ? 'bg-gray-100' : 'bg-white'
-            }`}>
-              <div className="flex items-start gap-4">
-                {/* チェックマーク */}
-                <div className={`flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center ${
-                  formData.status === '完了' 
-                    ? 'bg-green-500 border-green-500 text-white' 
-                    : 'border-gray-300'
-                }`}>
-                  {formData.status === '完了' && (
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                    </svg>
-                  )}
-                </div>
-                
-                {/* タスク内容 */}
-                <div className="flex-1">
-                  <h3 className={`font-semibold text-lg ${formData.status === '完了' ? 'line-through text-gray-500' : ''}`}>
-                    {formData.title || 'タイトルを入力してください'}
-                  </h3>
-                  <p className={`mt-1 ${formData.status === '完了' ? 'line-through text-gray-400' : 'text-gray-600'}`}>
-                    {formData.description || '説明がありません'}
-                  </p>
-                  <div className="flex gap-4 mt-2 text-sm">
-                    <span className={`px-2 py-1 rounded ${
-                      formData.priority === 'High' ? 'bg-red-100 text-red-800' :
-                      formData.priority === 'Medium' ? 'bg-yellow-100 text-yellow-800' :
-                      'bg-green-100 text-green-800'
-                    }`}>
-                      {formData.priority}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );
