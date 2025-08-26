@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { TodoManagementPage } from "./components/TodoManagementPage";
 import { CreateToDo } from "./components/CreateToDo";
-import { EditToDo } from "./components/EditToDo";
+import { TodoEditMode } from "./components/TodoEditMode";
+import { EditTask } from "./components/EditTask";
 import "./index.css";
 
-type AppState = 'login' | 'todo' | 'error' | 'create' | 'edit';
+type AppState = 'login' | 'todo' | 'error' | 'create' | 'edit' | 'editTask';
 
 export function App() {
   const [currentState, setCurrentState] = useState<AppState>('todo');
+  const [editingTodo, setEditingTodo] = useState(null);
   const [todos, setTodos] = useState([
     {
       id: 1,
@@ -61,8 +63,22 @@ export function App() {
   };
 
   const handleEditTodo = (todo: any) => {
-    // TODO: 編集画面への遷移実装
-    console.log("編集:", todo);
+    setEditingTodo(todo);
+    setCurrentState('editTask');
+  };
+
+  const handleSaveTodo = (updatedTodo: any) => {
+    setTodos(prevTodos => 
+      prevTodos.map(todo => 
+        todo.id === updatedTodo.id ? updatedTodo : todo
+      )
+    );
+    setEditingTodo(null);
+  };
+
+  const handleBackFromEdit = () => {
+    setEditingTodo(null);
+    setCurrentState('edit');
   };
 
   return (
@@ -84,11 +100,18 @@ export function App() {
         />
       )}
       {currentState === 'edit' && (
-        <EditToDo
+        <TodoEditMode
           todos={todos}
           onBack={handleBackToTodo}
           onDeleteTodo={handleDeleteTodo}
           onEditTodo={handleEditTodo}
+        />
+      )}
+      {currentState === 'editTask' && editingTodo && (
+        <EditTask
+          todo={editingTodo}
+          onBack={handleBackFromEdit}
+          onSave={handleSaveTodo}
         />
       )}
     </>

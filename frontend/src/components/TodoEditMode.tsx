@@ -12,14 +12,14 @@ interface Todo {
   updated_at: string;
 }
 
-interface EditToDoProps {
+interface TodoEditModeProps {
   todos: Todo[];
   onBack: () => void;
   onDeleteTodo: (id: number) => void;
   onEditTodo: (todo: Todo) => void;
 }
 
-export function EditToDo({ todos, onBack, onDeleteTodo, onEditTodo }: EditToDoProps) {
+export function TodoEditMode({ todos, onBack, onDeleteTodo, onEditTodo }: TodoEditModeProps) {
   const [draggedTodo, setDraggedTodo] = useState<Todo | null>(null);
   const [dragOffset, setDragOffset] = useState(0);
 
@@ -145,7 +145,7 @@ export function EditToDo({ todos, onBack, onDeleteTodo, onEditTodo }: EditToDoPr
                           onClick={() => onEditTodo(todo)}
                           className="bg-green-500 hover:bg-green-600 text-white px-4 py-2"
                         >
-                          変更
+                          編集
                         </Button>
                         <Button
                           onClick={() => onDeleteTodo(todo.id)}
