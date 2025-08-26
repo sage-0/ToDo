@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { SignInPage } from "./components/LoginPage";
-import { TodoManagementPage } from "./components/TodoManagementPage";
+import { SignInPage } from "./components/SignInPage";
 import "./index.css";
 
 type AppState = 'signin' | 'todo' | 'error';

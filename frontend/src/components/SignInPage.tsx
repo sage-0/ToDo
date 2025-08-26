@@ -18,6 +18,20 @@ export function SignInPage({ onSignIn, onError }: SignInPageProps) {
     e.preventDefault();
     setIsLoading(true);
 
+    // バックエンドがないため、モック認証処理
+    setTimeout(() => {
+      if (username.trim() && password.trim()) {
+        // 簡単なモック認証（実際の認証ではありません）
+        const mockToken = `mock-token-${Date.now()}`;
+        onSignIn(mockToken);
+      } else {
+        onError("ユーザー名とパスワードを入力してください");
+      }
+      setIsLoading(false);
+    }, 1000); // 1秒の遅延でAPI呼び出しをシミュレート
+
+    // 本来のバックエンド処理（コメントアウト）
+    /*
     try {
       const response = await fetch("http://localhost:8080/api/signin", {
         method: "POST",
@@ -39,6 +53,7 @@ export function SignInPage({ onSignIn, onError }: SignInPageProps) {
     } finally {
       setIsLoading(false);
     }
+    */
   };
 
   return (
