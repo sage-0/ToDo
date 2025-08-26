@@ -13,12 +13,10 @@ interface Todo {
 }
 
 interface TodoManagementPageProps {
-  onLogout: () => void;
-  onError: (error: string) => void;
   onCreateToDo: () => void;
 }
 
-export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoManagementPageProps) {
+export function TodoManagementPage({ onCreateToDo }: TodoManagementPageProps) {
   const [todos, setTodos] = useState<Todo[]>([]);
 
   useEffect(() => {
@@ -30,30 +28,13 @@ export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoMana
       const response = await fetch("http://localhost:8080/todo");
       if (response.ok) {
         const data = await response.json();
-        setTodos(data || []);
-      } else {
-        onError("ToDoの取得に失敗しました");
+        // dataがnullまたはundefinedの場合は空配列をセット
+        setTodos(Array.isArray(data) ? data : []);
       }
     } catch (error) {
-      onError("ネットワークエラーが発生しました");
-    }
-  };
-
-  const handleDeleteTodo = async (id: number) => {
-    if (!confirm("このToDoを削除しますか？")) return;
-
-    try {
-      const response = await fetch(`http://localhost:8080/todo/${id}`, {
-        method: "DELETE",
-      });
-
-      if (response.ok) {
-        await fetchTodos();
-      } else {
-        onError("ToDoの削除に失敗しました");
-      }
-    } catch (error) {
-      onError("ネットワークエラーが発生しました");
+      console.error("Failed to fetch todos:", error);
+      // エラーの場合も空配列をセット
+      setTodos([]);
     }
   };
 
@@ -71,14 +52,11 @@ export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoMana
           status: newStatus,
         }),
       });
-
       if (response.ok) {
         await fetchTodos();
-      } else {
-        onError("ステータスの更新に失敗しました");
       }
     } catch (error) {
-      onError("ネットワークエラーが発生しました");
+      console.error("ToDo status update failed:", error);
     }
   };
 
@@ -87,19 +65,22 @@ export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoMana
       <div className="max-w-6xl mx-auto">
         {/* ヘッダー */}
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-800">ToDo管理画面</h1>
-          <div className="space-x-2">
-            <Button
-              onClick={onCreateToDo}
-              className="bg-blue-500 hover:bg-blue-600"
-            >
-              新規作成
-            </Button>
+          <div className="flex items-center space-x-4">
             <Button 
-              onClick={onLogout}
               variant="outline"
+              className="border-gray-300 text-gray-700 hover:bg-gray-50"
             >
-              ログアウト
+              編集
+            </Button>
+            <h1 className="text-3xl font-bold text-gray-800">ToDo管理画面</h1>
+          </div>
+          <div className="flex items-center space-x-2">
+            <Button 
+              onClick={onCreateToDo}
+              className="bg-blue-500 hover:bg-blue-600 rounded-full w-10 h-10 p-0 flex items-center justify-center"
+              title="新規作成"
+            >
+              ➕
             </Button>
           </div>
         </div>
@@ -110,7 +91,7 @@ export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoMana
             <CardTitle>ToDo一覧</CardTitle>
           </CardHeader>
           <CardContent>
-            {todos.length === 0 ? (
+            {!todos || todos.length === 0 ? (
               <p className="text-gray-500 text-center py-8">ToDoが登録されていません。</p>
             ) : (
               <div className="space-y-4">
@@ -154,17 +135,7 @@ export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoMana
                           </span>
                         </div>
                       </div>
-                      
-                      {/* アクションボタン */}
-                      <div className="flex-shrink-0 space-x-2">
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => handleDeleteTodo(todo.id)}
-                        >
-                          削除
-                        </Button>
-                      </div>
+
                     </div>
                   </div>
                 ))}
