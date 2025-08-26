@@ -5,12 +5,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
+// 型定義の統一
 interface Todo {
   id: number;
   title: string;
   description: string;
-  priority: string;
-  status: string;
+  priority: "High" | "Medium" | "Low";
+  status: "未完了" | "完了";
   created_at: string;
   updated_at: string;
 }
@@ -22,7 +23,12 @@ interface EditTaskProps {
 }
 
 export function EditTask({ todo, onBack, onSave }: EditTaskProps) {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    title: string;
+    description: string;
+    priority: "High" | "Medium" | "Low";
+    status: "未完了" | "完了";
+  }>({
     title: todo.title,
     description: todo.description,
     priority: todo.priority,

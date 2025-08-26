@@ -2,12 +2,13 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
+// 型定義の統一
 interface Todo {
   id: number;
   title: string;
   description: string;
-  priority: string;
-  status: string;
+  priority: "High" | "Medium" | "Low";
+  status: "未完了" | "完了";
   created_at: string;
   updated_at: string;
 }

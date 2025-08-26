@@ -5,12 +5,23 @@ import { TodoEditMode } from "./components/TodoEditMode";
 import { EditTask } from "./components/EditTask";
 import "./index.css";
 
+// 型定義の統一
+interface Todo {
+  id: number;
+  title: string;
+  description: string;
+  priority: "High" | "Medium" | "Low";
+  status: "未完了" | "完了";
+  created_at: string;
+  updated_at: string;
+}
+
 type AppState = 'login' | 'todo' | 'error' | 'create' | 'edit' | 'editTask';
 
 export function App() {
   const [currentState, setCurrentState] = useState<AppState>('todo');
-  const [editingTodo, setEditingTodo] = useState(null);
-  const [todos, setTodos] = useState([
+  const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
+  const [todos, setTodos] = useState<Todo[]>([
     {
       id: 1,
       title: "サンプルタスク1",
@@ -62,12 +73,12 @@ export function App() {
     setTodos(prevTodos => prevTodos.filter(todo => todo.id !== id));
   };
 
-  const handleEditTodo = (todo: any) => {
+  const handleEditTodo = (todo: Todo) => {
     setEditingTodo(todo);
     setCurrentState('editTask');
   };
 
-  const handleSaveTodo = (updatedTodo: any) => {
+  const handleSaveTodo = (updatedTodo: Todo) => {
     setTodos(prevTodos => 
       prevTodos.map(todo => 
         todo.id === updatedTodo.id ? updatedTodo : todo
@@ -96,7 +107,6 @@ export function App() {
       {currentState === 'create' && (
         <CreateToDo 
           onBack={handleBackToTodo}
-          onError={handleError}
         />
       )}
       {currentState === 'edit' && (
