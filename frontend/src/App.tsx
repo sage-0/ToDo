@@ -1,14 +1,27 @@
 import { useState } from "react";
 import { TodoManagementPage } from "./components/TodoManagementPage";
 import { CreateToDo } from "./components/CreateToDo";
-import { EditToDo } from "./components/EditToDo";
+import { TodoEditMode } from "./components/TodoEditMode";
+import { EditTask } from "./components/EditTask";
 import "./index.css";
 
-type AppState = 'login' | 'todo' | 'error' | 'create' | 'edit';
+// 型定義の統一
+interface Todo {
+  id: number;
+  title: string;
+  description: string;
+  priority: "High" | "Medium" | "Low";
+  status: "未完了" | "完了";
+  created_at: string;
+  updated_at: string;
+}
+
+type AppState = 'login' | 'todo' | 'error' | 'create' | 'edit' | 'editTask';
 
 export function App() {
   const [currentState, setCurrentState] = useState<AppState>('todo');
-  const [todos, setTodos] = useState([
+  const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
+  const [todos, setTodos] = useState<Todo[]>([
     {
       id: 1,
       title: "サンプルタスク1",
@@ -60,9 +73,23 @@ export function App() {
     setTodos(prevTodos => prevTodos.filter(todo => todo.id !== id));
   };
 
-  const handleEditTodo = (todo: any) => {
-    // TODO: 編集画面への遷移実装
-    console.log("編集:", todo);
+  const handleEditTodo = (todo: Todo) => {
+    setEditingTodo(todo);
+    setCurrentState('editTask');
+  };
+
+  const handleSaveTodo = (updatedTodo: Todo) => {
+    setTodos(prevTodos => 
+      prevTodos.map(todo => 
+        todo.id === updatedTodo.id ? updatedTodo : todo
+      )
+    );
+    setEditingTodo(null);
+  };
+
+  const handleBackFromEdit = () => {
+    setEditingTodo(null);
+    setCurrentState('edit');
   };
 
   return (
@@ -80,15 +107,21 @@ export function App() {
       {currentState === 'create' && (
         <CreateToDo 
           onBack={handleBackToTodo}
-          onError={handleError}
         />
       )}
       {currentState === 'edit' && (
-        <EditToDo
+        <TodoEditMode
           todos={todos}
           onBack={handleBackToTodo}
           onDeleteTodo={handleDeleteTodo}
           onEditTodo={handleEditTodo}
+        />
+      )}
+      {currentState === 'editTask' && editingTodo && (
+        <EditTask
+          todo={editingTodo}
+          onBack={handleBackFromEdit}
+          onSave={handleSaveTodo}
         />
       )}
     </>
