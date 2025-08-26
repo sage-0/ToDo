@@ -1,66 +1,32 @@
-import { useState, useEffect } from "react";
+import React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
-interface Todo {
-  id: number;
-  title: string;
-  description: string;
-  priority: string;
-  status: string;
-  created_at: string;
-  updated_at: string;
-}
+import type { Todo } from "../App";
 
 interface TodoManagementPageProps {
-  onLogout: () => void;
-  onError: (error: string) => void;
   onCreateToDo: () => void;
+  onEditMode: () => void;
+  todos: Todo[];
+  setTodos: React.Dispatch<React.SetStateAction<Todo[]>>;
 }
 
-export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoManagementPageProps) {
-  const [todos, setTodos] = useState<Todo[]>([]);
-
-  useEffect(() => {
-    fetchTodos();
-  }, []);
-
-  const fetchTodos = async () => {
-    try {
-      const response = await fetch("http://localhost:8080/todo");
-      if (response.ok) {
-        const data = await response.json();
-        setTodos(data || []);
-      } else {
-        onError("ToDoの取得に失敗しました");
-      }
-    } catch (error) {
-      onError("ネットワークエラーが発生しました");
-    }
-  };
-
-  const handleDeleteTodo = async (id: number) => {
-    if (!confirm("このToDoを削除しますか？")) return;
-
-    try {
-      const response = await fetch(`http://localhost:8080/todo/${id}`, {
-        method: "DELETE",
-      });
-
-      if (response.ok) {
-        await fetchTodos();
-      } else {
-        onError("ToDoの削除に失敗しました");
-      }
-    } catch (error) {
-      onError("ネットワークエラーが発生しました");
-    }
-  };
+export function TodoManagementPage({ onCreateToDo, onEditMode, todos, setTodos }: TodoManagementPageProps) {
 
   const handleToggleStatus = async (todo: Todo) => {
     // ステータスの切り替え: 未完了 ⇔ 完了
     const newStatus = todo.status === "完了" ? "未完了" : "完了";
 
+    // バックエンドがないため、ローカル状態を直接更新
+    setTodos(prevTodos => 
+      prevTodos.map(t => 
+        t.id === todo.id 
+          ? { ...t, status: newStatus }
+          : t
+      )
+    );
+
+    // 本来のバックエンド処理（コメントアウト）
+    /*
     try {
       const response = await fetch(`http://localhost:8080/todo/${todo.id}`, {
         method: "PATCH",
@@ -75,11 +41,12 @@ export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoMana
       if (response.ok) {
         await fetchTodos();
       } else {
-        onError("ステータスの更新に失敗しました");
+        console.error("ステータスの更新に失敗しました");
       }
     } catch (error) {
-      onError("ネットワークエラーが発生しました");
+      console.error("ネットワークエラーが発生しました", error);
     }
+    */
   };
 
   return (
@@ -89,6 +56,7 @@ export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoMana
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center space-x-4">
             <Button 
+              onClick={onEditMode}
               variant="outline"
               className="border-gray-300 text-gray-700 hover:bg-gray-50"
             >
@@ -103,12 +71,6 @@ export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoMana
               onClick={onCreateToDo}
             >
               ➕
-            </Button>
-            <Button 
-              onClick={onLogout}
-              variant="outline"
-            >
-              ログアウト
             </Button>
           </div>
         </div>
@@ -162,17 +124,6 @@ export function TodoManagementPage({ onLogout, onError, onCreateToDo }: TodoMana
                             {todo.priority}
                           </span>
                         </div>
-                      </div>
-                      
-                      {/* アクションボタン */}
-                      <div className="flex-shrink-0 space-x-2">
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => handleDeleteTodo(todo.id)}
-                        >
-                          削除
-                        </Button>
                       </div>
                     </div>
                   </div>
