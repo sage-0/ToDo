@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -47,7 +48,11 @@ export function CreateToDo({ todos, setTodos }: CreateToDoProps) {
     setTodos(prevTodos => [...prevTodos, newTodo]);
 
     // 成功メッセージ
-    alert("ToDoを作成しました");
+    // Toast通知を表示
+    toast.success('ToDoが正常に作成されました！', {
+      duration: 3000,
+      position: 'top-right',
+    });
     navigate('/todos');
   };
 

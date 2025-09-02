@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
 import { TodoManagementPage } from "./components/TodoManagementPage";
 import { TodoEditMode } from "./components/TodoEditMode";
 import { CreateToDo } from "./components/CreateToDo";
@@ -116,6 +117,7 @@ export function App() {
           element={<Navigate to={token ? "/todos" : "/signin"} replace />} 
         />
       </Routes>
+      <Toaster />
     </Router>
   );
 }
