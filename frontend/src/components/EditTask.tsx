@@ -1,39 +1,50 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-
-// 型定義の統一
-interface Todo {
-  id: number;
-  title: string;
-  description: string;
-  priority: "High" | "Medium" | "Low";
-  status: "未完了" | "完了";
-  created_at: string;
-  updated_at: string;
-}
+import type { Todo } from "../App";
 
 interface EditTaskProps {
-  todo: Todo;
-  onBack: () => void;
-  onSave: (updatedTodo: Todo) => void;
+  todos: Todo[];
+  setTodos: React.Dispatch<React.SetStateAction<Todo[]>>;
 }
 
-export function EditTask({ todo, onBack, onSave }: EditTaskProps) {
+export function EditTask({ todos, setTodos }: EditTaskProps) {
+  const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
+  const [todo, setTodo] = useState<Todo | null>(null);
+  
   const [formData, setFormData] = useState<{
     title: string;
     description: string;
     priority: "High" | "Medium" | "Low";
     status: "未完了" | "完了";
   }>({
-    title: todo.title,
-    description: todo.description,
-    priority: todo.priority,
-    status: todo.status
+    title: "",
+    description: "",
+    priority: "Medium",
+    status: "未完了"
   });
+
+  useEffect(() => {
+    if (id) {
+      const foundTodo = todos.find(t => t.id === parseInt(id));
+      if (foundTodo) {
+        setTodo(foundTodo);
+        setFormData({
+          title: foundTodo.title,
+          description: foundTodo.description,
+          priority: foundTodo.priority,
+          status: foundTodo.status
+        });
+      } else {
+        navigate('/todos/edit');
+      }
+    }
+  }, [id, todos, navigate]);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({
@@ -43,18 +54,30 @@ export function EditTask({ todo, onBack, onSave }: EditTaskProps) {
   };
 
   const handleSave = () => {
+    if (!todo) return;
+    
     const updatedTodo: Todo = {
       ...todo,
       ...formData,
       updated_at: new Date().toISOString()
     };
-    onSave(updatedTodo);
-    onBack();
+    
+    setTodos(prevTodos => 
+      prevTodos.map(t => 
+        t.id === updatedTodo.id ? updatedTodo : t
+      )
+    );
+    
+    navigate('/todos/edit');
   };
 
   const handleCancel = () => {
-    onBack();
+    navigate('/todos/edit');
   };
+
+  if (!todo) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
@@ -63,7 +86,7 @@ export function EditTask({ todo, onBack, onSave }: EditTaskProps) {
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center space-x-4">
             <Button 
-              onClick={onBack}
+              onClick={() => navigate('/todos/edit')}
               variant="outline"
               className="border-gray-300 text-gray-700 hover:bg-gray-50"
             >

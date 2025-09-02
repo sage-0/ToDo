@@ -1,18 +1,17 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Todo } from "../App";
 
 interface TodoManagementPageProps {
   todos: Todo[];
-  onEditMode: () => void;
-  onCreateMode: () => void;
   setTodos: React.Dispatch<React.SetStateAction<Todo[]>>;
   onLogout: () => void;
-  onError: (errorMessage: string) => void;
 }
 
-export function TodoManagementPage({ todos, onEditMode, onCreateMode, setTodos, onLogout, onError }: TodoManagementPageProps) {
+export function TodoManagementPage({ todos, setTodos, onLogout }: TodoManagementPageProps) {
+  const navigate = useNavigate();
   const handleToggleStatus = async (todo: Todo) => {
     // ステータスの切り替え: 未完了 ⇔ 完了
     const newStatus = todo.status === "完了" ? "未完了" : "完了";
@@ -34,7 +33,7 @@ export function TodoManagementPage({ todos, onEditMode, onCreateMode, setTodos, 
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center space-x-4">
             <Button 
-              onClick={onEditMode}
+              onClick={() => navigate('/todos/edit')}
               variant="outline"
               className="border-gray-300 text-gray-700 hover:bg-gray-50"
             >
@@ -46,7 +45,7 @@ export function TodoManagementPage({ todos, onEditMode, onCreateMode, setTodos, 
             <Button 
               className="bg-blue-500 hover:bg-blue-600 rounded-full w-10 h-10 p-0 flex items-center justify-center"
               title="新規作成"
-              onClick={onCreateMode}
+              onClick={() => navigate('/todos/create')}
             >
               ➕
             </Button>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -7,11 +8,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { Todo } from "../App";
 
 interface CreateToDoProps {
-  onBack: () => void;
-  onAdd: (newTodo: Omit<Todo, 'id' | 'created_at' | 'updated_at'>) => void;
+  todos: Todo[];
+  setTodos: React.Dispatch<React.SetStateAction<Todo[]>>;
 }
 
-export function CreateToDo({ onBack, onAdd }: CreateToDoProps) {
+export function CreateToDo({ todos, setTodos }: CreateToDoProps) {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -32,19 +34,25 @@ export function CreateToDo({ onBack, onAdd }: CreateToDoProps) {
     }
 
     // ToDoを追加
-    onAdd({
+    const newTodo: Todo = {
+      id: Date.now(), // 簡単なID生成
       title: formData.title,
       description: formData.description,
       priority: formData.priority,
-      status: "未完了"
-    });
+      status: "未完了",
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    };
+    
+    setTodos(prevTodos => [...prevTodos, newTodo]);
 
     // 成功メッセージ
     alert("ToDoを作成しました");
+    navigate('/todos');
   };
 
   const handleCancel = () => {
-    onBack();
+    navigate('/todos');
   };
 
   return (
@@ -54,7 +62,7 @@ export function CreateToDo({ onBack, onAdd }: CreateToDoProps) {
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center space-x-4">
             <Button 
-              onClick={onBack}
+              onClick={() => navigate('/todos')}
               variant="outline"
               className="border-gray-300 text-gray-700 hover:bg-gray-50"
             >

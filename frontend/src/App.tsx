@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { TodoManagementPage } from "./components/TodoManagementPage";
 import { TodoEditMode } from "./components/TodoEditMode";
 import { CreateToDo } from "./components/CreateToDo";
 import { EditTask } from "./components/EditTask";
 import { SignInPage } from "./components/SignInPage";
+import { ProtectedRoute } from "./components/ProtectedRoute";
 import "./index.css";
 
 // 型定義の統一
@@ -17,13 +19,8 @@ export interface Todo {
   updated_at: string;
 }
 
-type AppState = 'signin' | 'todo' | 'edit' | 'create' | 'editTask' | 'error';
-
 export function App() {
-  const [currentState, setCurrentState] = useState<AppState>('signin');
   const [token, setToken] = useState<string | null>(null);
-  const [error, setError] = useState<string>("");
-  const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
   const [todos, setTodos] = useState<Todo[]>([
     {
       id: 1,
@@ -56,109 +53,71 @@ export function App() {
 
   const handleSignIn = (authToken: string) => {
     setToken(authToken);
-    setCurrentState('todo');
-    setError("");
   };
 
   const handleLogout = () => {
     setToken(null);
-    setCurrentState('signin');
-    setError("");
   };
 
-  const handleError = (errorMessage: string) => {
-    setError(errorMessage);
-    setCurrentState('error');
-  };
-
-  const handleCreateMode = () => {
-    setCurrentState('create');
-  };
-
-  const handleEditMode = () => {
-    setCurrentState('edit');
-  };
-
-  const handleBackToTodo = () => {
-    setCurrentState('todo');
-  };
-
-  const handleAddTodo = (newTodo: Omit<Todo, 'id' | 'created_at' | 'updated_at'>) => {
-    const todo: Todo = {
-      ...newTodo,
-      id: Date.now(), // 簡単なID生成
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    };
-    setTodos(prevTodos => [...prevTodos, todo]);
-    setCurrentState('todo');
-  };
-
-  const handleDeleteTodo = (id: number) => {
-    setTodos(prevTodos => prevTodos.filter(todo => todo.id !== id));
-  };
-
-  const handleEditTodo = (todo: Todo) => {
-    setEditingTodo(todo);
-    setCurrentState('editTask');
-  };
-
-  const handleSaveTodo = (updatedTodo: Todo) => {
-    setTodos(prevTodos => 
-      prevTodos.map(todo => 
-        todo.id === updatedTodo.id ? updatedTodo : todo
-      )
-    );
-    setEditingTodo(null);
-    setCurrentState('edit');
-  };
-
-  const handleBackFromEdit = () => {
-    setEditingTodo(null);
-    setCurrentState('edit');
-  };
-
-  switch (currentState) {
-    case 'signin':
-      return <SignInPage onSignIn={handleSignIn} onError={handleError} />;
-    case 'todo':
-      return (
-        <TodoManagementPage
-          todos={todos}
-          onEditMode={handleEditMode}
-          onCreateMode={handleCreateMode}
-          setTodos={setTodos}
-          onLogout={handleLogout}
-          onError={handleError}
+  return (
+    <Router>
+      <Routes>
+        <Route 
+          path="/signin" 
+          element={<SignInPage onSignIn={handleSignIn} />} 
         />
-      );
-    case 'create':
-      return (
-        <CreateToDo
-          onBack={handleBackToTodo}
-          onAdd={handleAddTodo}
+        <Route 
+          path="/todos" 
+          element={
+            <ProtectedRoute token={token}>
+              <TodoManagementPage 
+                todos={todos} 
+                setTodos={setTodos} 
+                onLogout={handleLogout} 
+              />
+            </ProtectedRoute>
+          } 
         />
-      );
-    case 'edit':
-      return (
-        <TodoEditMode
-          todos={todos}
-          onBack={handleBackToTodo}
-          onDeleteTodo={handleDeleteTodo}
-          onEditTodo={handleEditTodo}
+        <Route 
+          path="/todos/create" 
+          element={
+            <ProtectedRoute token={token}>
+              <CreateToDo 
+                todos={todos} 
+                setTodos={setTodos} 
+              />
+            </ProtectedRoute>
+          } 
         />
-      );
-    case 'editTask':
-      return editingTodo ? (
-        <EditTask
-          todo={editingTodo}
-          onBack={handleBackFromEdit}
-          onSave={handleSaveTodo}
+        <Route 
+          path="/todos/edit" 
+          element={
+            <ProtectedRoute token={token}>
+              <TodoEditMode 
+                todos={todos} 
+                setTodos={setTodos} 
+              />
+            </ProtectedRoute>
+          } 
         />
-      ) : null;
-    default:
-      return <SignInPage onSignIn={handleSignIn} onError={handleError} />;
-  }
+        <Route 
+          path="/todos/edit/:id" 
+          element={
+            <ProtectedRoute token={token}>
+              <EditTask 
+                todos={todos} 
+                setTodos={setTodos} 
+              />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/" 
+          element={<Navigate to={token ? "/todos" : "/signin"} replace />} 
+        />
+      </Routes>
+    </Router>
+  );
 }
 
 export default App;

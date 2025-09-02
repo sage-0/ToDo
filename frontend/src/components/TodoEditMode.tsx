@@ -1,17 +1,26 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Todo } from "../App";
+
 interface TodoEditModeProps {
   todos: Todo[];
-  onBack: () => void;
-  onDeleteTodo: (id: number) => void;
-  onEditTodo: (todo: Todo) => void;
+  setTodos: React.Dispatch<React.SetStateAction<Todo[]>>;
 }
 
-export function TodoEditMode({ todos, onBack, onDeleteTodo, onEditTodo }: TodoEditModeProps) {
+export function TodoEditMode({ todos, setTodos }: TodoEditModeProps) {
+  const navigate = useNavigate();
   const [draggedTodo, setDraggedTodo] = useState<Todo | null>(null);
   const [dragOffset, setDragOffset] = useState(0);
+
+  const handleDeleteTodo = (id: number) => {
+    setTodos(prevTodos => prevTodos.filter(todo => todo.id !== id));
+  };
+
+  const handleEditTodo = (todo: Todo) => {
+    navigate(`/todos/edit/${todo.id}`);
+  };
 
   const handleDragStart = (e: React.DragEvent, todo: Todo) => {
     setDraggedTodo(todo);
@@ -21,7 +30,7 @@ export function TodoEditMode({ todos, onBack, onDeleteTodo, onEditTodo }: TodoEd
   const handleDragEnd = () => {
     if (draggedTodo && dragOffset < -100) {
       // 右から左にドラッグした場合は削除
-      onDeleteTodo(draggedTodo.id);
+      handleDeleteTodo(draggedTodo.id);
     }
     setDraggedTodo(null);
     setDragOffset(0);
@@ -39,7 +48,7 @@ export function TodoEditMode({ todos, onBack, onDeleteTodo, onEditTodo }: TodoEd
 
     const handleMouseUp = () => {
       if (draggedTodo && dragOffset < -100) {
-        onDeleteTodo(draggedTodo.id);
+        handleDeleteTodo(draggedTodo.id);
       }
       setDraggedTodo(null);
       setDragOffset(0);
@@ -58,7 +67,7 @@ export function TodoEditMode({ todos, onBack, onDeleteTodo, onEditTodo }: TodoEd
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center space-x-4">
             <Button 
-              onClick={onBack}
+              onClick={() => navigate('/todos')}
               variant="outline"
               className="border-red-300 text-red-700 hover:bg-red-50 bg-red-100"
             >
@@ -132,13 +141,13 @@ export function TodoEditMode({ todos, onBack, onDeleteTodo, onEditTodo }: TodoEd
                       {/* 編集・削除ボタン */}
                       <div className="flex gap-2">
                         <Button
-                          onClick={() => onEditTodo(todo)}
+                          onClick={() => handleEditTodo(todo)}
                           className="bg-green-500 hover:bg-green-600 text-white px-4 py-2"
                         >
                           編集
                         </Button>
                         <Button
-                          onClick={() => onDeleteTodo(todo.id)}
+                          onClick={() => handleDeleteTodo(todo.id)}
                           className="bg-red-500 hover:bg-red-600 text-white px-4 py-2"
                         >
                           削除

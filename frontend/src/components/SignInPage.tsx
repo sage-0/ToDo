@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -6,13 +7,14 @@ import { Label } from "@/components/ui/label";
 
 interface SignInPageProps {
   onSignIn: (token: string) => void;
-  onError: (error: string) => void;
 }
 
-export function SignInPage({ onSignIn, onError }: SignInPageProps) {
+export function SignInPage({ onSignIn }: SignInPageProps) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string>("");
+  const navigate = useNavigate();
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,8 +26,9 @@ export function SignInPage({ onSignIn, onError }: SignInPageProps) {
         // 簡単なモック認証（実際の認証ではありません）
         const mockToken = `mock-token-${Date.now()}`;
         onSignIn(mockToken);
+        navigate('/todos');
       } else {
-        onError("ユーザー名とパスワードを入力してください");
+        setError("ユーザー名とパスワードを入力してください");
       }
       setIsLoading(false);
     }, 1000); // 1秒の遅延でAPI呼び出しをシミュレート
@@ -65,6 +68,11 @@ export function SignInPage({ onSignIn, onError }: SignInPageProps) {
           </CardTitle>
         </CardHeader>
         <CardContent>
+          {error && (
+            <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+              {error}
+            </div>
+          )}
           <form onSubmit={handleSignIn} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="username">ユーザー名</Label>
