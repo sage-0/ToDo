@@ -1,18 +1,26 @@
 import React from "react";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Todo } from "../App";
 
 interface TodoManagementPageProps {
   todos: Todo[];
+  onEditMode: () => void;
 }
 
-export function TodoManagementPage({ todos }: TodoManagementPageProps) {
+export function TodoManagementPage({ todos, onEditMode }: TodoManagementPageProps) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
       <div className="max-w-4xl mx-auto">
         {/* ヘッダー */}
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-3xl font-bold text-gray-800">ToDo一覧</h1>
+          <Button 
+            onClick={onEditMode}
+            className="bg-white border border-black text-black hover:bg-gray-100"
+          >
+            編集
+          </Button>
         </div>
 
         {/* ToDo一覧 */}
