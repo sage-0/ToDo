@@ -15,8 +15,7 @@ export function CreateToDo({ onBack, onAdd }: CreateToDoProps) {
   const [formData, setFormData] = useState({
     title: "",
     description: "",
-    priority: "Medium" as "High" | "Medium" | "Low",
-    status: "未完了" as "未完了" | "完了"
+    priority: "Medium" as "High" | "Medium" | "Low"
   });
 
   const handleInputChange = (field: string, value: string) => {
@@ -37,7 +36,7 @@ export function CreateToDo({ onBack, onAdd }: CreateToDoProps) {
       title: formData.title,
       description: formData.description,
       priority: formData.priority,
-      status: formData.status
+      status: "未完了"
     });
 
     // 成功メッセージ
@@ -118,24 +117,8 @@ export function CreateToDo({ onBack, onAdd }: CreateToDoProps) {
               </Select>
             </div>
 
-            {/* ステータス */}
-            <div className="space-y-2">
-              <Label htmlFor="status" className="text-sm font-medium text-gray-700">
-                ステータス <span className="text-red-500">*</span>
-              </Label>
-              <Select value={formData.status} onValueChange={(value) => handleInputChange('status', value)}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="ステータスを選択してください" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="未完了">未完了</SelectItem>
-                  <SelectItem value="完了">完了</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
             {/* アクションボタン */}
-            <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+            <div className="flex justify-end space-x-4 pt-8 border-t border-gray-200">
               <Button
                 onClick={handleCancel}
                 variant="outline"
