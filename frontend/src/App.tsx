@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { TodoManagementPage } from "./components/TodoManagementPage";
 import { TodoEditMode } from "./components/TodoEditMode";
+import { CreateToDo } from "./components/CreateToDo";
 import "./index.css";
 
 // 型定義の統一
@@ -14,7 +15,7 @@ export interface Todo {
   updated_at: string;
 }
 
-type AppState = 'todo' | 'edit';
+type AppState = 'todo' | 'edit' | 'create';
 
 export function App() {
   const [currentState, setCurrentState] = useState<AppState>('todo');
@@ -52,7 +53,22 @@ export function App() {
     setCurrentState('edit');
   };
 
+  const handleCreateMode = () => {
+    setCurrentState('create');
+  };
+
   const handleBackToTodo = () => {
+    setCurrentState('todo');
+  };
+
+  const handleAddTodo = (newTodo: Omit<Todo, 'id' | 'created_at' | 'updated_at'>) => {
+    const todo: Todo = {
+      ...newTodo,
+      id: Date.now(), // 簡単なID生成
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    };
+    setTodos(prevTodos => [...prevTodos, todo]);
     setCurrentState('todo');
   };
 
@@ -71,6 +87,7 @@ export function App() {
         <TodoManagementPage
           todos={todos}
           onEditMode={handleEditMode}
+          onCreateMode={handleCreateMode}
         />
       )}
       {currentState === 'edit' && (
@@ -79,6 +96,12 @@ export function App() {
           onBack={handleBackToTodo}
           onDeleteTodo={handleDeleteTodo}
           onEditTodo={handleEditTodo}
+        />
+      )}
+      {currentState === 'create' && (
+        <CreateToDo
+          onBack={handleBackToTodo}
+          onAdd={handleAddTodo}
         />
       )}
     </>

@@ -4,12 +4,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { Todo } from "../App";
 
 interface CreateToDoProps {
   onBack: () => void;
+  onAdd: (newTodo: Omit<Todo, 'id' | 'created_at' | 'updated_at'>) => void;
 }
 
-export function CreateToDo({ onBack }: CreateToDoProps) {
+export function CreateToDo({ onBack, onAdd }: CreateToDoProps) {
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -30,38 +32,16 @@ export function CreateToDo({ onBack }: CreateToDoProps) {
       return;
     }
 
-    // バックエンドがないため、モック処理
-    console.log("新規ToDo作成:", {
-      ...formData,
-      id: Date.now(), // 仮のID
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
+    // ToDoを追加
+    onAdd({
+      title: formData.title,
+      description: formData.description,
+      priority: formData.priority,
+      status: formData.status
     });
 
-    // 本来のバックエンド処理（コメントアウト）
-    /*
-    try {
-      const response = await fetch("http://localhost:8080/todo", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
-
-      if (response.ok) {
-        onBack();
-      } else {
-        alert("ToDoの作成に失敗しました");
-      }
-    } catch (error) {
-      alert("ネットワークエラーが発生しました");
-    }
-    */
-
-    // 成功メッセージとページ遷移
+    // 成功メッセージ
     alert("ToDoを作成しました");
-    onBack();
   };
 
   const handleCancel = () => {

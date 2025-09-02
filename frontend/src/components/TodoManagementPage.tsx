@@ -6,21 +6,30 @@ import type { Todo } from "../App";
 interface TodoManagementPageProps {
   todos: Todo[];
   onEditMode: () => void;
+  onCreateMode: () => void;
 }
 
-export function TodoManagementPage({ todos, onEditMode }: TodoManagementPageProps) {
+export function TodoManagementPage({ todos, onEditMode, onCreateMode }: TodoManagementPageProps) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
       <div className="max-w-4xl mx-auto">
         {/* ヘッダー */}
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-3xl font-bold text-gray-800">ToDo一覧</h1>
-          <Button 
-            onClick={onEditMode}
-            className="bg-white border border-black text-black hover:bg-gray-100"
-          >
-            編集
-          </Button>
+          <div className="flex gap-2">
+            <Button 
+              onClick={onCreateMode}
+              className="bg-blue-500 text-white hover:bg-blue-600"
+            >
+              新規作成
+            </Button>
+            <Button 
+              onClick={onEditMode}
+              className="bg-white border border-black text-black hover:bg-gray-100"
+            >
+              編集
+            </Button>
+          </div>
         </div>
 
         {/* ToDo一覧 */}
