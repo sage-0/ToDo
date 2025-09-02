@@ -8,9 +8,11 @@ interface TodoManagementPageProps {
   onEditMode: () => void;
   onCreateMode: () => void;
   setTodos: React.Dispatch<React.SetStateAction<Todo[]>>;
+  onLogout: () => void;
+  onError: (errorMessage: string) => void;
 }
 
-export function TodoManagementPage({ todos, onEditMode, onCreateMode, setTodos }: TodoManagementPageProps) {
+export function TodoManagementPage({ todos, onEditMode, onCreateMode, setTodos, onLogout, onError }: TodoManagementPageProps) {
   const handleToggleStatus = async (todo: Todo) => {
     // ステータスの切り替え: 未完了 ⇔ 完了
     const newStatus = todo.status === "完了" ? "未完了" : "完了";
@@ -43,6 +45,12 @@ export function TodoManagementPage({ todos, onEditMode, onCreateMode, setTodos }
               className="bg-white border border-black text-black hover:bg-gray-100"
             >
               編集
+            </Button>
+            <Button 
+              onClick={onLogout}
+              className="bg-red-500 text-white hover:bg-red-600"
+            >
+              ログアウト
             </Button>
           </div>
         </div>

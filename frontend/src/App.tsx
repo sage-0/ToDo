@@ -3,6 +3,7 @@ import { TodoManagementPage } from "./components/TodoManagementPage";
 import { TodoEditMode } from "./components/TodoEditMode";
 import { CreateToDo } from "./components/CreateToDo";
 import { EditTask } from "./components/EditTask";
+import { SignInPage } from "./components/SignInPage";
 import "./index.css";
 
 // 型定義の統一
@@ -16,10 +17,12 @@ export interface Todo {
   updated_at: string;
 }
 
-type AppState = 'todo' | 'edit' | 'create' | 'editTask';
+type AppState = 'signin' | 'todo' | 'edit' | 'create' | 'editTask' | 'error';
 
 export function App() {
-  const [currentState, setCurrentState] = useState<AppState>('todo');
+  const [currentState, setCurrentState] = useState<AppState>('signin');
+  const [token, setToken] = useState<string | null>(null);
+  const [error, setError] = useState<string>("");
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
   const [todos, setTodos] = useState<Todo[]>([
     {
@@ -50,6 +53,23 @@ export function App() {
       updated_at: "2025-08-26T08:00:00Z"
     }
   ]);
+
+  const handleSignIn = (authToken: string) => {
+    setToken(authToken);
+    setCurrentState('todo');
+    setError("");
+  };
+
+  const handleLogout = () => {
+    setToken(null);
+    setCurrentState('signin');
+    setError("");
+  };
+
+  const handleError = (errorMessage: string) => {
+    setError(errorMessage);
+    setCurrentState('error');
+  };
 
   const handleCreateMode = () => {
     setCurrentState('create');
@@ -98,39 +118,47 @@ export function App() {
     setCurrentState('edit');
   };
 
-  return (
-    <>
-      {currentState === 'todo' && (
+  switch (currentState) {
+    case 'signin':
+      return <SignInPage onSignIn={handleSignIn} onError={handleError} />;
+    case 'todo':
+      return (
         <TodoManagementPage
           todos={todos}
           onEditMode={handleEditMode}
           onCreateMode={handleCreateMode}
           setTodos={setTodos}
+          onLogout={handleLogout}
+          onError={handleError}
         />
-      )}
-      {currentState === 'create' && (
+      );
+    case 'create':
+      return (
         <CreateToDo
           onBack={handleBackToTodo}
           onAdd={handleAddTodo}
         />
-      )}
-      {currentState === 'edit' && (
+      );
+    case 'edit':
+      return (
         <TodoEditMode
           todos={todos}
           onBack={handleBackToTodo}
           onDeleteTodo={handleDeleteTodo}
           onEditTodo={handleEditTodo}
         />
-      )}
-      {currentState === 'editTask' && editingTodo && (
+      );
+    case 'editTask':
+      return editingTodo ? (
         <EditTask
           todo={editingTodo}
           onBack={handleBackFromEdit}
           onSave={handleSaveTodo}
         />
-      )}
-    </>
-  );
+      ) : null;
+    default:
+      return <SignInPage onSignIn={handleSignIn} onError={handleError} />;
+  }
 }
 
 export default App;
