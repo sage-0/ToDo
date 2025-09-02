@@ -7,9 +7,23 @@ interface TodoManagementPageProps {
   todos: Todo[];
   onEditMode: () => void;
   onCreateMode: () => void;
+  setTodos: React.Dispatch<React.SetStateAction<Todo[]>>;
 }
 
-export function TodoManagementPage({ todos, onEditMode, onCreateMode }: TodoManagementPageProps) {
+export function TodoManagementPage({ todos, onEditMode, onCreateMode, setTodos }: TodoManagementPageProps) {
+  const handleToggleStatus = async (todo: Todo) => {
+    // ステータスの切り替え: 未完了 ⇔ 完了
+    const newStatus = todo.status === "完了" ? "未完了" : "完了";
+
+    // ローカル状態を直接更新
+    setTodos(prevTodos => 
+      prevTodos.map(t => 
+        t.id === todo.id 
+          ? { ...t, status: newStatus, updated_at: new Date().toISOString() }
+          : t
+      )
+    );
+  };
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
       <div className="max-w-4xl mx-auto">
@@ -41,17 +55,21 @@ export function TodoManagementPage({ todos, onEditMode, onCreateMode }: TodoMana
                   todo.status === '完了' ? 'opacity-60' : ''
                 }`}>
                   {/* チェックマーク */}
-                  <div className={`flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center ${
-                    todo.status === '完了' 
-                      ? 'bg-green-500 border-green-500 text-white' 
-                      : 'border-gray-300'
-                  }`}>
+                  <button
+                    onClick={() => handleToggleStatus(todo)}
+                    className={`flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all duration-200 hover:scale-110 ${
+                      todo.status === '完了' 
+                        ? 'bg-green-500 border-green-500 text-white' 
+                        : 'border-gray-300 hover:border-green-400'
+                    }`}
+                    title={`現在: ${todo.status} - クリックでステータス変更`}
+                  >
                     {todo.status === '完了' && (
                       <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
                     )}
-                  </div>
+                  </button>
                   
                   {/* タスク内容 */}
                   <div className="flex-1">

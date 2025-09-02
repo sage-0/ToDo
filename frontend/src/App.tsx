@@ -2,6 +2,7 @@ import { useState } from "react";
 import { TodoManagementPage } from "./components/TodoManagementPage";
 import { TodoEditMode } from "./components/TodoEditMode";
 import { CreateToDo } from "./components/CreateToDo";
+import { EditTask } from "./components/EditTask";
 import "./index.css";
 
 // 型定義の統一
@@ -15,10 +16,11 @@ export interface Todo {
   updated_at: string;
 }
 
-type AppState = 'todo' | 'edit' | 'create';
+type AppState = 'todo' | 'edit' | 'create' | 'editTask';
 
 export function App() {
   const [currentState, setCurrentState] = useState<AppState>('todo');
+  const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
   const [todos, setTodos] = useState<Todo[]>([
     {
       id: 1,
@@ -49,12 +51,12 @@ export function App() {
     }
   ]);
 
-  const handleEditMode = () => {
-    setCurrentState('edit');
-  };
-
   const handleCreateMode = () => {
     setCurrentState('create');
+  };
+
+  const handleEditMode = () => {
+    setCurrentState('edit');
   };
 
   const handleBackToTodo = () => {
@@ -76,9 +78,24 @@ export function App() {
     setTodos(prevTodos => prevTodos.filter(todo => todo.id !== id));
   };
 
-  // 編集表示のみなので、実際の編集処理は行わない
   const handleEditTodo = (todo: Todo) => {
-    alert(`編集画面表示: ${todo.title} の編集画面を表示します（表示のみ）`);
+    setEditingTodo(todo);
+    setCurrentState('editTask');
+  };
+
+  const handleSaveTodo = (updatedTodo: Todo) => {
+    setTodos(prevTodos => 
+      prevTodos.map(todo => 
+        todo.id === updatedTodo.id ? updatedTodo : todo
+      )
+    );
+    setEditingTodo(null);
+    setCurrentState('edit');
+  };
+
+  const handleBackFromEdit = () => {
+    setEditingTodo(null);
+    setCurrentState('edit');
   };
 
   return (
@@ -88,6 +105,13 @@ export function App() {
           todos={todos}
           onEditMode={handleEditMode}
           onCreateMode={handleCreateMode}
+          setTodos={setTodos}
+        />
+      )}
+      {currentState === 'create' && (
+        <CreateToDo
+          onBack={handleBackToTodo}
+          onAdd={handleAddTodo}
         />
       )}
       {currentState === 'edit' && (
@@ -98,10 +122,11 @@ export function App() {
           onEditTodo={handleEditTodo}
         />
       )}
-      {currentState === 'create' && (
-        <CreateToDo
-          onBack={handleBackToTodo}
-          onAdd={handleAddTodo}
+      {currentState === 'editTask' && editingTodo && (
+        <EditTask
+          todo={editingTodo}
+          onBack={handleBackFromEdit}
+          onSave={handleSaveTodo}
         />
       )}
     </>
