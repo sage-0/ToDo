@@ -15,10 +15,14 @@ interface CreateToDoProps {
 
 export function CreateToDo({ todos, setTodos }: CreateToDoProps) {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    title: string;
+    description: string;
+    priority: Todo['priority'];
+  }>({
     title: "",
     description: "",
-    priority: "Medium" as "High" | "Medium" | "Low"
+    priority: "Medium"
   });
 
   const handleInputChange = (field: string, value: string) => {
