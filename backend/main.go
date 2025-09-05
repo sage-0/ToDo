@@ -19,5 +19,8 @@ func main() {
 	// ToDo更新
 	r.PATCH("/todo/:id", updateTodo)
 
+	// ユーザー登録・ログイン
+	r.POST("/todo/signin", signIn)
+
 	r.Run() // 0.0.0.0:8080 でサーバーを立てます。
 }
