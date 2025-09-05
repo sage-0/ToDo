@@ -1,8 +1,8 @@
 {
-	"name": "Ubuntu",
-	"build": {
-		"dockerfile": "Dockerfile"
-	},
+	"name": "Ubuntu with DynamoDB",
+	"dockerComposeFile": "docker-compose.yml",
+	"service": "app",
+	"workspaceFolder": "/workspaces/ToDo",
 	"remoteUser": "vscode",
 	"updateRemoteUserUID": true,
 	"customizations": {
@@ -13,5 +13,19 @@
 			]
 		}
 	},
-	"runArgs": ["--network", "host"]// 必要に応じて変更させる
+	"forwardPorts": [8000, 3000, 8080],
+	"portsAttributes": {
+		"8000": {
+			"label": "DynamoDB Local",
+			"onAutoForward": "notify"
+		},
+		"3000": {
+			"label": "Frontend",
+			"onAutoForward": "notify"
+		},
+		"8080": {
+			"label": "Backend API",
+			"onAutoForward": "notify"
+		}
+	}
 }
