@@ -54,6 +54,11 @@ func (u *User) UnmarshalMap(item map[string]types.AttributeValue) error {
 	return attributevalue.UnmarshalMap(item, u)
 }
 
+type CreateTodoRequest struct {
+	TodoTask string `json:"todoTask" binding:"required"`
+	Priority string `json:"priority"`
+}
+
 type ErrorResponse struct {
 	Error   string `json:"error"`
 	Message string `json:"message"`
