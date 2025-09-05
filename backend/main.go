@@ -7,6 +7,11 @@ import (
 	// "todo/models"
 )
 
+var (
+	userRepo *database.UserRepository
+	todoRepo *database.TodoRepository
+)
+
 func databaseInitialize() {
 	// DynamoDB初期化
 	client, err := database.InitializeDynamoClient()
@@ -15,9 +20,11 @@ func databaseInitialize() {
 	}
 	log.Println("DynamoDB client initialized successfully")
 	
-	// UserRepositoryの初期化
-	userRepo := database.NewUserRepository(client)
-	_ = userRepo // ここでuserRepoを使ってユーザー操作を行うことができます
+	// Repositoryの初期化
+	userRepo = database.NewUserRepository(client)
+	todoRepo = database.NewTodoRepository(client)
+	
+	log.Println("Repositories initialized successfully")
 }
 
 func main() {

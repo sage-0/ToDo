@@ -1,8 +1,8 @@
 package main
 
 import (
+	"context"
 	"net/http"
-	"todo/database"
 	"todo/models"
 
 	"github.com/gin-gonic/gin"
@@ -29,7 +29,8 @@ func GetTodos(c *gin.Context) {
 		return
 	}
 
-	todos, err := database.FetchTodosByUserID(userID)
+	ctx := context.Background()
+	todos, err := todoRepo.GetTodosByUserID(ctx, userID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, models.ErrorResponse{
 			Error:   "database_error",
