@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"net/http"
+	"strconv"
 	"todo/models"
 
 	"github.com/gin-gonic/gin"
@@ -41,4 +42,72 @@ func GetTodos(c *gin.Context) {
 		Todos: todos,
 		Count: len(todos),
 	})
+}
+
+// updateTodo ハンドラー
+func updateTodo(c *gin.Context) {
+	userID := getUserID(c)
+	if userID == "" {
+		c.JSON(http.StatusBadRequest, models.ErrorResponse{
+			Error:   "missing_user_id",
+			Message: "userID is required",
+		})
+		return
+	}
+
+	todoID, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, models.ErrorResponse{
+			Error:   "invalid_todo_id",
+			Message: "todoID must be a number",
+		})
+		return
+	}
+
+	var req models.Todo
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, models.ErrorResponse{
+			Error:   "invalid_request",
+			Message: "Invalid request body",
+		})
+		return
+	}
+
+	ctx := context.Background()
+	todo, err := todoRepo.GetTodo(ctx, userID, todoID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, models.ErrorResponse{
+			Error:   "database_error",
+			Message: "Failed to fetch todo",
+		})
+		return
+	}
+	if todo == nil {
+		c.JSON(http.StatusNotFound, models.ErrorResponse{
+			Error:   "todo_not_found",
+			Message: "Todo not found",
+		})
+		return
+	}
+
+	// 更新フィールドの設定
+	if req.TodoTask != "" {
+		todo.TodoTask = req.TodoTask
+	}
+	if req.Priority != "" {
+		todo.Priority = req.Priority
+	}
+	
+	todo.IsCompleted = req.IsCompleted
+
+
+	if err := todoRepo.UpdateTodo(ctx, todo); err != nil {
+		c.JSON(http.StatusInternalServerError, models.ErrorResponse{
+			Error:   "database_error",
+			Message: "Failed to update todo",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, todo)
 }

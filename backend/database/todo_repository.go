@@ -83,3 +83,17 @@ func (r *TodoRepository) GetTodosByUserID(ctx context.Context, userID string) ([
 
 	return todos, nil
 }
+
+// Todo更新
+func (r *TodoRepository) UpdateTodo(ctx context.Context, todo *models.Todo) error {
+	item, err := attributevalue.MarshalMap(todo)
+	if err != nil {
+		return err
+	}
+
+	_, err = r.client.PutItem(ctx, &dynamodb.PutItemInput{
+		TableName: aws.String(r.tableName),
+		Item:      item,
+	})
+	return err
+}
