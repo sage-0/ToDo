@@ -42,3 +42,33 @@ func GetTodos(c *gin.Context) {
 		Count: len(todos),
 	})
 }
+
+// DeleteTodo ハンドラー
+func DeleteTodo(c *gin.Context) {
+	userID := getUserID(c)
+	if userID == "" {
+		c.JSON(http.StatusBadRequest, models.ErrorResponse{
+			Error:   "missing_user_id",
+			Message: "userID is required",
+		})
+	}
+
+	todoIDParam := c.Param("id")
+	if todoIDParam == "" {
+		c.JSON(http.StatusBadRequest, models.ErrorResponse{
+			Error:   "missing_todo_id",
+			Message: "todoID is required",
+		})
+	}
+
+	ctx := context.Background()
+	err := todoRepo.DeleteTodo(ctx, userID, todoIDParam)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, models.ErrorResponse{
+			Error:   "database_error",
+			Message: "Failed to delete todo",
+		})
+	}
+
+	c.Status(http.StatusNoContent)
+}

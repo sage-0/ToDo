@@ -41,7 +41,7 @@ func main() {
 	// r.POST("/todo", createTodo)
 
 	// // ToDo削除
-	// r.DELETE("/todo/:id", deleteTodo)
+	r.DELETE("/todo/:id", DeleteTodo)
 
 	// // ToDo更新
 	// r.PATCH("/todo/:id", updateTodo)
