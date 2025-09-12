@@ -42,3 +42,28 @@ func GetTodos(c *gin.Context) {
 		Count: len(todos),
 	})
 }
+
+// signin ハンドラー
+func SignIn(c *gin.Context) {
+	var req models.SignInRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, models.ErrorResponse{
+			Error:   "invalid_request",
+			Message: "Invalid request body",
+		})
+		return
+	}
+
+	// 簡易的な認証処理（実際のアプリケーションでは適切な認証を実装してください）
+	if req.Username == "user" && req.Password == "password" {
+		c.JSON(http.StatusOK, models.SignInResponse{
+			UserID: "12345", // 実際のユーザーIDを返す
+			Token:  "dummy-token", // 実際のトークンを返す
+		})
+	} else {
+		c.JSON(http.StatusUnauthorized, models.ErrorResponse{
+			Error:   "authentication_failed",
+			Message: "Invalid username or password",
+		})
+	}
+}
