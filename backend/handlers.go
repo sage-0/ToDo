@@ -26,7 +26,6 @@ func GetTodos(c *gin.Context) {
 			Error:   "missing_user_id",
 			Message: "userID is required",
 		})
-		return
 	}
 
 	ctx := context.Background()
@@ -36,7 +35,6 @@ func GetTodos(c *gin.Context) {
 			Error:   "database_error",
 			Message: "Failed to fetch todos",
 		})
-		return
 	}
 
 	c.JSON(http.StatusOK, models.GetTodosResponse{
