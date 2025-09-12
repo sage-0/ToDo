@@ -5,8 +5,17 @@ RUN set -x \
     && echo 'Asia/Tokyo' >/etc/timezone
 
 ARG USERNAME=vscode
-RUN apt-get install -y --no-install-recommends \
-    sudo
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    sudo \
+    curl \
+    unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+# AWS CLI v2
+RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip" -o "awscliv2.zip" \
+    && unzip awscliv2.zip \
+    && ./aws/install \
+    && rm -rf awscliv2.zip aws/
 
 # bun
 ARG BUN_VERSION=1.2.20
