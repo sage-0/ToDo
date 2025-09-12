@@ -27,10 +27,4 @@ ARG GO_VERSION=1.25.0
 RUN set -x && curl -fsSL "https://golang.org/dl/go${GO_VERSION}.linux-arm64.tar.gz" | tar -xz -C /usr/local
 ENV PATH $PATH:/usr/local/go/bin
 
-# DynamoDB Local用の環境変数
-ENV AWS_ACCESS_KEY_ID=dummy
-ENV AWS_SECRET_ACCESS_KEY=dummy
-ENV AWS_DEFAULT_REGION=ap-northeast-1
-ENV DYNAMODB_ENDPOINT=http://dynamodb:8000
-
 USER ${USERNAME}
