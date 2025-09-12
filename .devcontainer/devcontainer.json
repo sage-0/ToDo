@@ -1,6 +1,6 @@
 {
 	"name": "Ubuntu with DynamoDB",
-	"dockerComposeFile": "docker-compose.yml",
+	"dockerComposeFile": "compose.yml",
 	"service": "app",
 	"workspaceFolder": "/workspaces/ToDo",
 	"remoteUser": "vscode",
