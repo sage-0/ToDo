@@ -97,3 +97,14 @@ func (r *TodoRepository) UpdateTodo(ctx context.Context, todo *models.Todo) erro
 	})
 	return err
 }
+// Todo削除
+func (r *TodoRepository) DeleteTodo(ctx context.Context, userID string, todoID string) error {
+	_, err := r.client.DeleteItem(ctx, &dynamodb.DeleteItemInput{
+		TableName: aws.String(r.tableName),
+		Key: map[string]types.AttributeValue{
+			"userID": &types.AttributeValueMemberS{Value: userID},
+			"todoID": &types.AttributeValueMemberN{Value: todoID},
+		},
+	})
+	return err
+}
