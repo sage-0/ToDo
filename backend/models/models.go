@@ -68,3 +68,13 @@ type GetTodosResponse struct {
 	Todos []Todo `json:"todos"`
 	Count int    `json:"count"`
 }
+
+type SignInRequest struct {
+	UserName string `json:"userName"`
+	Password string `json:"password"`
+}
+
+type SignInResponse struct {
+	UserID string `json:"userID"`
+	Token  string `json:"token"`
+}

@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
-import { Toaster } from "react-hot-toast";
+import { Toaster, toast } from "react-hot-toast";
 import { TodoManagementPage } from "./components/TodoManagementPage";
 import { TodoEditMode } from "./components/TodoEditMode";
 import { CreateToDo } from "./components/CreateToDo";
 import { EditTask } from "./components/EditTask";
 import { SignInPage } from "./components/SignInPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { todoApi, apiClient, authApi } from "./api";
 import "./index.css";
 
 // 型定義の統一
@@ -21,44 +22,56 @@ export interface Todo {
 }
 
 export function App() {
-  const [token, setToken] = useState<string | null>(null);
-  const [todos, setTodos] = useState<Todo[]>([
-    {
-      id: 1,
-      title: "サンプルタスク1",
-      description: "これは未完了のサンプルタスクです",
-      priority: "High",
-      status: "未完了",
-      created_at: "2025-08-26T10:00:00Z",
-      updated_at: "2025-08-26T10:00:00Z"
-    },
-    {
-      id: 2,
-      title: "サンプルタスク2", 
-      description: "これは完了済みのサンプルタスクです",
-      priority: "Medium",
-      status: "完了",
-      created_at: "2025-08-26T09:00:00Z",
-      updated_at: "2025-08-26T11:00:00Z"
-    },
-    {
-      id: 3,
-      title: "サンプルタスク3",
-      description: "これも未完了のサンプルタスクです",
-      priority: "Low", 
-      status: "未完了",
-      created_at: "2025-08-26T08:00:00Z",
-      updated_at: "2025-08-26T08:00:00Z"
-    }
-  ]);
+  const [token, setToken] = useState<string | null>(
+    localStorage.getItem('token') // ローカルストレージからトークンを復元
+  );
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // アプリ初期化時にトークン検証とTodo取得
+  useEffect(() => {
+    const initializeApp = async () => {
+      if (token) {
+        apiClient.setToken(token);
+        try {
+          // トークンが有効な場合、Todoを取得
+          const fetchedTodos = await todoApi.getAllTodos();
+          setTodos(fetchedTodos);
+          toast.success('Todoリストを読み込みました');
+        } catch (error) {
+          console.error('API接続エラー:', error);
+          toast.error('API接続に失敗しました。');
+          // API接続エラーの場合、ログアウト処理
+          handleLogout();
+        }
+      }
+      setIsLoading(false);
+    };
+
+    initializeApp();
+  }, [token]);
 
   const handleSignIn = (authToken: string) => {
     setToken(authToken);
+    localStorage.setItem('token', authToken);
+    apiClient.setToken(authToken);
   };
 
   const handleLogout = () => {
     setToken(null);
+    setTodos([]);
+    localStorage.removeItem('token');
+    apiClient.setToken(null);
   };
+
+  // ローディング中の表示
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-lg">読み込み中...</div>
+      </div>
+    );
+  }
 
   return (
     <Router>
