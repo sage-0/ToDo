@@ -55,7 +55,7 @@ func SignIn(c *gin.Context) {
 	}
 
 	// 簡易的な認証処理（実際のアプリケーションでは適切な認証を実装してください）
-	if req.Username == "user" && req.Password == "password" {
+	if req.UserName == "user" && req.Password == "password" {
 		c.JSON(http.StatusOK, models.SignInResponse{
 			UserID: "12345", // 実際のユーザーIDを返す
 			Token:  "dummy-token", // 実際のトークンを返す
