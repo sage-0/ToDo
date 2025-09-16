@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { authApi } from "../api";
 
 interface SignInPageProps {
-  onSignIn: (token: string) => void;
+  onSignIn: (token: string, userID: string) => void;
 }
 
 export function SignInPage({ onSignIn }: SignInPageProps) {
@@ -19,44 +21,20 @@ export function SignInPage({ onSignIn }: SignInPageProps) {
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setError("");
 
-    // バックエンドがないため、モック認証処理
-    setTimeout(() => {
-      if (username.trim() && password.trim()) {
-        // 簡単なモック認証（実際の認証ではありません）
-        const mockToken = `mock-token-${Date.now()}`;
-        onSignIn(mockToken);
-        navigate('/todos');
-      } else {
-        setError("ユーザー名とパスワードを入力してください");
-      }
-      setIsLoading(false);
-    }, 1000); // 1秒の遅延でAPI呼び出しをシミュレート
-
-    // 本来のバックエンド処理（コメントアウト）
-    /*
     try {
-      const response = await fetch("http://localhost:8080/api/signin", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ username, password }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        onSignIn(data.token);
-      } else {
-        const errorData = await response.text();
-        onError(errorData || "サインインに失敗しました");
-      }
+      const response = await authApi.signIn({ userName: username, password });
+      onSignIn(response.token, response.userID);
+      navigate('/todos');
     } catch (error) {
-      onError("ネットワークエラーが発生しました");
+      console.error('サインインエラー:', error);
+      const errorMessage = error instanceof Error ? error.message : 'サインインに失敗しました';
+      setError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
-    */
   };
 
   return (

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -5,6 +6,7 @@ import { FormField, TextField, TextAreaField, SelectField } from "@/components/f
 import { PageHeader, FormActions } from "@/components/layout/PageComponents";
 import { useTodoForm } from "@/hooks/useTodoForm";
 import { PRIORITY_OPTIONS } from "@/constants/todoConstants";
+import { todoApi } from "../api";
 import type { Todo } from "../App";
 
 interface CreateToDoProps {
@@ -15,30 +17,46 @@ interface CreateToDoProps {
 export function CreateToDo({ todos, setTodos }: CreateToDoProps) {
   const navigate = useNavigate();
   const { formData, updateField, isValid } = useTodoForm();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async () => {
     if (!isValid) {
-      alert("タイトルを入力してください");
+      toast.error("タイトルを入力してください");
       return;
     }
 
-    const newTodo: Todo = {
-      id: Date.now(),
-      title: formData.title,
-      description: formData.description,
-      priority: formData.priority,
-      status: "未完了",
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    };
-    
-    setTodos(prevTodos => [...prevTodos, newTodo]);
+    setIsSubmitting(true);
+    try {
+      // APIでTodoを作成
+      const newTodo = await todoApi.createTodo({
+        todoTask: `${formData.title}${formData.description ? ` - ${formData.description}` : ''}`,
+        priority: formData.priority
+      });
 
-    toast.success('ToDoが正常に作成されました！', {
-      duration: 3000,
-      position: 'top-right',
-    });
-    navigate('/todos');
+      // 作成されたTodoをローカル状態に追加
+      const formattedTodo: Todo = {
+        id: newTodo.todoID,
+        title: formData.title,
+        description: formData.description,
+        priority: newTodo.priority,
+        status: newTodo.isCompleted ? "完了" : "未完了",
+        created_at: newTodo.updatedAt,
+        updated_at: newTodo.updatedAt
+      };
+
+      setTodos(prevTodos => [...prevTodos, formattedTodo]);
+
+      toast.success('ToDoが正常に作成されました！', {
+        duration: 3000,
+        position: 'top-right',
+      });
+      navigate('/todos');
+    } catch (error) {
+      console.error('Todo作成エラー:', error);
+      toast.error('Todoの作成に失敗しました');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCancel = () => {
@@ -90,7 +108,7 @@ export function CreateToDo({ todos, setTodos }: CreateToDoProps) {
             <FormActions
               onCancel={handleCancel}
               onSubmit={handleSubmit}
-              submitDisabled={!isValid}
+              submitDisabled={!isValid || isSubmitting}
             />
           </CardContent>
         </Card>

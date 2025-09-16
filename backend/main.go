@@ -4,6 +4,7 @@ import (
 	"log"
 	"todo/database"
 	"github.com/gin-gonic/gin"
+	"github.com/gin-contrib/cors"
 	// "todo/models"
 )
 
@@ -33,6 +34,15 @@ func main() {
 
 	// Ginの初期化
 	r := gin.Default()
+
+	// CORS設定を追加
+	r.Use(cors.New(cors.Config{
+		AllowOrigins:     []string{"http://localhost:3000", "http://localhost:3001", "http://localhost:8080"},
+		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
+		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization", "X-User-ID"},
+		ExposeHeaders:    []string{"Content-Length"},
+		AllowCredentials: true,
+	}))
 
 	// ToDo一覧取得
 	r.GET("/todo", GetTodos)

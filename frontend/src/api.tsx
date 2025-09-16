@@ -1,11 +1,12 @@
 const API_BASE_URL = process.env.NODE_ENV === 'production' 
-  ? 'https://your-production-api.com/api' 
-  : 'http://localhost:8080/api';
+  ? 'https://your-production-api.com' 
+  : 'http://localhost:8080';
 
 // 共通のHTTPクライアント設定
 class ApiClient {
   private baseURL: string;
   private token: string | null = null;
+  private userID: string | null = null;
 
   constructor(baseURL: string) {
     this.baseURL = baseURL;
@@ -13,6 +14,10 @@ class ApiClient {
 
   setToken(token: string | null) {
     this.token = token;
+  }
+
+  setUserID(userID: string | null) {
+    this.userID = userID;
   }
 
   private async request<T>(
@@ -25,6 +30,7 @@ class ApiClient {
       headers: {
         'Content-Type': 'application/json',
         ...(this.token && { Authorization: `Bearer ${this.token}` }),
+        ...(this.userID && { 'X-User-ID': this.userID }),
         ...options.headers,
       },
       ...options,
@@ -67,6 +73,21 @@ export const apiClient = new ApiClient(API_BASE_URL);
 
 // Todo関連のAPI関数
 export interface TodoResponse {
+  userID: string;
+  todoID: number;
+  todoTask: string;
+  isCompleted: boolean;
+  priority: "High" | "Medium" | "Low";
+  updatedAt: string;
+}
+
+// フロントエンド用の変換インターフェース
+export interface TodoApiResponse extends TodoResponse {
+  // バックエンドからの生データ
+}
+
+// フロントエンド用のTodo型（App.tsxで使用）
+export interface FrontendTodo {
   id: number;
   title: string;
   description: string;
@@ -77,12 +98,13 @@ export interface TodoResponse {
 }
 
 export interface CreateTodoRequest {
-  title: string;
-  description: string;
+  todoTask: string;
   priority: "High" | "Medium" | "Low";
 }
 
-export interface UpdateTodoRequest extends CreateTodoRequest {
+export interface UpdateTodoRequest {
+  todoTask?: string;
+  priority?: "High" | "Medium" | "Low";
   status?: "未完了" | "完了";
 }
 
@@ -90,72 +112,75 @@ export interface UpdateTodoRequest extends CreateTodoRequest {
 export const todoApi = {
   // 全てのTodoを取得
   async getAllTodos(): Promise<TodoResponse[]> {
-    return apiClient.get<TodoResponse[]>('/todos');
+    const response = await apiClient.get<{ todos: TodoResponse[], count: number }>('/todo');
+    return response.todos || [];
   },
 
   // 特定のTodoを取得
   async getTodoById(id: number): Promise<TodoResponse> {
-    return apiClient.get<TodoResponse>(`/todos/${id}`);
+    return apiClient.get<TodoResponse>(`/todo/${id}`);
   },
 
   // 新しいTodoを作成
   async createTodo(todo: CreateTodoRequest): Promise<TodoResponse> {
-    return apiClient.post<TodoResponse>('/todos', todo);
+    return apiClient.post<TodoResponse>('/todo', todo);
   },
 
   // Todoを更新
   async updateTodo(id: number, todo: UpdateTodoRequest): Promise<TodoResponse> {
-    return apiClient.put<TodoResponse>(`/todos/${id}`, todo);
+    return apiClient.put<TodoResponse>(`/todo/${id}`, todo);
   },
 
   // Todoを削除
   async deleteTodo(id: number): Promise<void> {
-    return apiClient.delete<void>(`/todos/${id}`);
+    return apiClient.delete<void>(`/todo/${id}`);
   },
 
   // Todoのステータスを切り替え
   async toggleTodoStatus(id: number): Promise<TodoResponse> {
-    return apiClient.put<TodoResponse>(`/todos/${id}/toggle`);
+    return apiClient.put<TodoResponse>(`/todo/${id}/toggle`);
   },
 };
 
 // 認証関連のAPI関数
 export interface SignInRequest {
-  username: string;
+  userName: string;
   password: string;
 }
 
 export interface SignInResponse {
+  userID: string;
   token: string;
-  user: {
-    id: number;
-    username: string;
-  };
 }
 
 export const authApi = {
   // サインイン
   async signIn(credentials: SignInRequest): Promise<SignInResponse> {
-    const response = await apiClient.post<SignInResponse>('/auth/signin', credentials);
-    // トークンをAPIクライアントに設定
+    const response = await apiClient.post<SignInResponse>('/todo/signin', credentials);
+    // トークンとユーザーIDをAPIクライアントに設定
     apiClient.setToken(response.token);
+    apiClient.setUserID(response.userID);
     return response;
   },
 
   // サインアウト
   async signOut(): Promise<void> {
-    await apiClient.post<void>('/auth/signout');
+    // バックエンドにサインアウトエンドポイントがないため、フロントエンドのみでトークンクリア
     apiClient.setToken(null);
+    apiClient.setUserID(null);
   },
 
   // トークンの検証
-  async verifyToken(token: string): Promise<boolean> {
+  async verifyToken(token: string, userID: string): Promise<boolean> {
     try {
       apiClient.setToken(token);
-      await apiClient.get('/auth/verify');
+      apiClient.setUserID(userID);
+      // バックエンドに検証エンドポイントがないため、Todoの取得で代用
+      await todoApi.getAllTodos();
       return true;
     } catch {
       apiClient.setToken(null);
+      apiClient.setUserID(null);
       return false;
     }
   },

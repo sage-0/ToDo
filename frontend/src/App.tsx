@@ -7,7 +7,7 @@ import { CreateToDo } from "./components/CreateToDo";
 import { EditTask } from "./components/EditTask";
 import { SignInPage } from "./components/SignInPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
-import { todoApi, apiClient, authApi } from "./api";
+import { todoApi, apiClient, authApi, type TodoResponse } from "./api";
 import "./index.css";
 
 // 型定義の統一
@@ -21,54 +21,83 @@ export interface Todo {
   updated_at: string;
 }
 
+// APIレスポンスをフロントエンド用Todoに変換する関数
+function convertApiResponseToTodo(apiTodo: TodoResponse): Todo {
+  // todoTaskからtitleとdescriptionを抽出（" - "で分割）
+  const parts = apiTodo.todoTask.split(' - ');
+  const title = parts[0] || apiTodo.todoTask;
+  const description = parts.length > 1 ? parts.slice(1).join(' - ') : '';
+
+  return {
+    id: apiTodo.todoID,
+    title,
+    description,
+    priority: apiTodo.priority,
+    status: apiTodo.isCompleted ? "完了" : "未完了",
+    created_at: apiTodo.updatedAt, // 作成日時がないので更新日時を使用
+    updated_at: apiTodo.updatedAt
+  };
+}
+
 export function App() {
-  const [token, setToken] = useState<string | null>(
-    localStorage.getItem('token') // ローカルストレージからトークンを復元
-  );
+  const [token, setToken] = useState<string | null>(null);
+  const [userID, setUserID] = useState<string | null>(null);
   const [todos, setTodos] = useState<Todo[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
-  // アプリ初期化時にトークン検証とTodo取得
-  useEffect(() => {
-    const initializeApp = async () => {
-      if (token) {
-        apiClient.setToken(token);
-        try {
-          // トークンが有効な場合、Todoを取得
-          const fetchedTodos = await todoApi.getAllTodos();
-          setTodos(fetchedTodos);
-          toast.success('Todoリストを読み込みました');
-        } catch (error) {
-          console.error('API接続エラー:', error);
-          toast.error('API接続に失敗しました。');
-          // API接続エラーの場合、ログアウト処理
-          handleLogout();
-        }
+  // サインイン成功時にTodoを取得
+  const loadTodos = async () => {
+    if (token && userID) {
+      setIsLoading(true);
+      try {
+        const fetchedTodos = await todoApi.getAllTodos();
+        const convertedTodos = fetchedTodos.map(convertApiResponseToTodo);
+        setTodos(convertedTodos);
+        toast.success('Todoリストを読み込みました');
+      } catch (error) {
+        console.error('API接続エラー:', error);
+        toast.error('API接続に失敗しました。');
+        handleLogout();
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
-    };
+    }
+  };
 
-    initializeApp();
-  }, [token]);
-
-  const handleSignIn = (authToken: string) => {
+  const handleSignIn = async (authToken: string, authUserID: string) => {
     setToken(authToken);
-    localStorage.setItem('token', authToken);
+    setUserID(authUserID);
     apiClient.setToken(authToken);
+    apiClient.setUserID(authUserID);
+    
+    // サインイン成功後にTodoを読み込み
+    setIsLoading(true);
+    try {
+      const fetchedTodos = await todoApi.getAllTodos();
+      const convertedTodos = fetchedTodos.map(convertApiResponseToTodo);
+      setTodos(convertedTodos);
+      toast.success('サインインに成功しました');
+    } catch (error) {
+      console.error('Todo取得エラー:', error);
+      toast.error('Todoの取得に失敗しました');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleLogout = () => {
     setToken(null);
+    setUserID(null);
     setTodos([]);
-    localStorage.removeItem('token');
     apiClient.setToken(null);
+    apiClient.setUserID(null);
   };
 
   // ローディング中の表示
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-lg">読み込み中...</div>
+        <div className="text-lg">Todoを読み込み中...</div>
       </div>
     );
   }
