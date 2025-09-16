@@ -63,6 +63,13 @@ class ApiClient {
     });
   }
 
+  async patch<T>(endpoint: string, data?: any): Promise<T> {
+    return this.request<T>(endpoint, {
+      method: 'PATCH',
+      body: data ? JSON.stringify(data) : undefined,
+    });
+  }
+
   async delete<T>(endpoint: string): Promise<T> {
     return this.request<T>(endpoint, { method: 'DELETE' });
   }
@@ -105,7 +112,7 @@ export interface CreateTodoRequest {
 export interface UpdateTodoRequest {
   todoTask?: string;
   priority?: "High" | "Medium" | "Low";
-  status?: "未完了" | "完了";
+  isCompleted?: boolean;
 }
 
 // Todo API関数
@@ -128,7 +135,7 @@ export const todoApi = {
 
   // Todoを更新
   async updateTodo(id: number, todo: UpdateTodoRequest): Promise<TodoResponse> {
-    return apiClient.put<TodoResponse>(`/todo/${id}`, todo);
+    return apiClient.patch<TodoResponse>(`/todo/${id}`, todo);
   },
 
   // Todoを削除
@@ -137,8 +144,8 @@ export const todoApi = {
   },
 
   // Todoのステータスを切り替え
-  async toggleTodoStatus(id: number): Promise<TodoResponse> {
-    return apiClient.put<TodoResponse>(`/todo/${id}/toggle`);
+  async toggleTodoStatus(id: number, isCompleted: boolean): Promise<TodoResponse> {
+    return apiClient.patch<TodoResponse>(`/todo/${id}`, { isCompleted });
   },
 };
 

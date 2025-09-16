@@ -1,7 +1,9 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { todoApi } from "../api";
 import type { Todo } from "../App";
 
 interface TodoManagementPageProps {
@@ -13,17 +15,28 @@ interface TodoManagementPageProps {
 export function TodoManagementPage({ todos, setTodos, onLogout }: TodoManagementPageProps) {
   const navigate = useNavigate();
   const handleToggleStatus = async (todo: Todo) => {
-    // ステータスの切り替え: 未完了 ⇔ 完了
-    const newStatus = todo.status === "完了" ? "未完了" : "完了";
-
-    // ローカル状態を直接更新
-    setTodos(prevTodos => 
-      prevTodos.map(t => 
-        t.id === todo.id 
-          ? { ...t, status: newStatus, updated_at: new Date().toISOString() }
-          : t
-      )
-    );
+    try {
+      // ステータスの切り替え: 未完了 ⇔ 完了
+      const newIsCompleted = todo.status === "未完了";
+      
+      // APIでステータスを更新
+      await todoApi.toggleTodoStatus(todo.id, newIsCompleted);
+      
+      // ローカル状態を更新
+      const newStatus = newIsCompleted ? "完了" : "未完了";
+      setTodos(prevTodos => 
+        prevTodos.map(t => 
+          t.id === todo.id 
+            ? { ...t, status: newStatus, updated_at: new Date().toISOString() }
+            : t
+        )
+      );
+      
+      toast.success('ステータスを更新しました');
+    } catch (error) {
+      console.error('ステータス更新エラー:', error);
+      toast.error('ステータスの更新に失敗しました');
+    }
   };
   
   return (

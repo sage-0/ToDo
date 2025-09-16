@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { toast } from "react-hot-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LoadingSpinner } from "@/components/ui/loading";
 import { FormField, TextField, TextAreaField, SelectField } from "@/components/form/FormFields";
 import { PageHeader, FormActions } from "@/components/layout/PageComponents";
 import { useTodoEdit } from "@/hooks/useTodoEdit";
 import { PRIORITY_OPTIONS, STATUS_OPTIONS } from "@/constants/todoConstants";
+import { todoApi } from "../api";
 import type { Todo } from "../App";
 
 interface EditTaskProps {
@@ -17,22 +20,48 @@ export function EditTask({ todos, setTodos }: EditTaskProps) {
   const { id } = useParams<{ id: string }>();
   const { todo, formData, updateField, isValid } = useTodoEdit(id, todos);
 
-  const handleSave = () => {
-    if (!todo || !isValid) return;
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleSave = async () => {
+    if (!todo || !isValid || isSaving) return;
     
-    const updatedTodo: Todo = {
-      ...todo,
-      ...formData,
-      updated_at: new Date().toISOString()
-    };
+    setIsSaving(true);
     
-    setTodos(prevTodos => 
-      prevTodos.map(t => 
-        t.id === updatedTodo.id ? updatedTodo : t
-      )
-    );
-    
-    navigate('/todos/edit');
+    try {
+      // APIでTodoを更新
+      const todoTask = formData.description 
+        ? `${formData.title} - ${formData.description}`
+        : formData.title;
+      
+      const isCompleted = formData.status === "完了";
+      
+      await todoApi.updateTodo(todo.id, {
+        todoTask,
+        priority: formData.priority,
+        isCompleted
+      });
+      
+      // ローカル状態を更新
+      const updatedTodo: Todo = {
+        ...todo,
+        ...formData,
+        updated_at: new Date().toISOString()
+      };
+      
+      setTodos(prevTodos => 
+        prevTodos.map(t => 
+          t.id === updatedTodo.id ? updatedTodo : t
+        )
+      );
+      
+      toast.success('タスクを更新しました');
+      navigate('/todos/edit');
+    } catch (error) {
+      console.error('タスク更新エラー:', error);
+      toast.error('タスクの更新に失敗しました');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleCancel = () => {
@@ -97,8 +126,8 @@ export function EditTask({ todos, setTodos }: EditTaskProps) {
             <FormActions
               onCancel={handleCancel}
               onSubmit={handleSave}
-              submitText="保存"
-              submitDisabled={!isValid}
+              submitText={isSaving ? "保存中..." : "保存"}
+              submitDisabled={!isValid || isSaving}
             />
           </CardContent>
         </Card>
