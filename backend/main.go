@@ -53,8 +53,8 @@ func main() {
 	// // ToDo削除
 	// r.DELETE("/todo/:id", deleteTodo)
 
-	// // ToDo更新
-	// r.PATCH("/todo/:id", updateTodo)
+	// ToDo更新
+	r.PATCH("/todo/:id", updateTodo)
 
 	// ユーザー登録・ログイン
 	r.POST("/todo/signin", SignIn)
