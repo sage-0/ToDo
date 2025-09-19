@@ -2,7 +2,7 @@ import { PRIORITY, TODO_STATUS } from './constants/todoConstants';
 
 const API_BASE_URL = process.env.NODE_ENV === 'production' 
   ? 'https://your-production-api.com' 
-  : 'http://localhost:8080';
+  : 'http://localhost:9000/api';
 
 // 共通のHTTPクライアント設定
 class ApiClient {
