@@ -9,6 +9,7 @@ import { useTodoEdit } from "@/hooks/useTodoEdit";
 import { PRIORITY_OPTIONS, STATUS_OPTIONS } from "@/constants/todoConstants";
 import { todoApi } from "../api";
 import type { Todo } from "../App";
+import { convertApiResponseToTodo } from "../App";
 
 interface EditTaskProps {
   todos: Todo[];
@@ -41,18 +42,24 @@ export function EditTask({ todos, setTodos }: EditTaskProps) {
         isCompleted
       });
       
-      // ローカル状態を更新
-      const updatedTodo: Todo = {
-        ...todo,
-        ...formData,
-        updated_at: new Date().toISOString()
-      };
-      
-      setTodos(prevTodos => 
-        prevTodos.map(t => 
-          t.id === updatedTodo.id ? updatedTodo : t
-        )
-      );
+      // 更新後、最新のTodoリストを取得
+      const updatedTodos = await todoApi.getAllTodos();
+      const convertedTodos = updatedTodos.map((apiTodo): Todo => {
+        const parts = apiTodo.todoTask.split(' - ');
+        const title = parts[0] || apiTodo.todoTask;
+        const description = parts.length > 1 ? parts.slice(1).join(' - ') : '';
+        
+        return {
+          id: apiTodo.todoID,
+          title,
+          description,
+          priority: apiTodo.priority,
+          status: apiTodo.isCompleted ? "完了" : "未完了",
+          created_at: apiTodo.updatedAt,
+          updated_at: apiTodo.updatedAt
+        };
+      });
+      setTodos(convertedTodos);
       
       toast.success('タスクを更新しました');
       navigate('/todos/edit');

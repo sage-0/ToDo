@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { todoApi } from "../api";
 import type { Todo } from "../App";
+import { convertApiResponseToTodo } from "../App";
 
 interface TodoManagementPageProps {
   todos: Todo[];
@@ -22,15 +23,24 @@ export function TodoManagementPage({ todos, setTodos, onLogout }: TodoManagement
       // APIでステータスを更新
       await todoApi.toggleTodoStatus(todo.id, newIsCompleted);
       
-      // ローカル状態を更新
-      const newStatus = newIsCompleted ? "完了" : "未完了";
-      setTodos(prevTodos => 
-        prevTodos.map(t => 
-          t.id === todo.id 
-            ? { ...t, status: newStatus, updated_at: new Date().toISOString() }
-            : t
-        )
-      );
+      // 更新後、最新のTodoリストを取得
+      const updatedTodos = await todoApi.getAllTodos();
+      const convertedTodos = updatedTodos.map((apiTodo): Todo => {
+        const parts = apiTodo.todoTask.split(' - ');
+        const title = parts[0] || apiTodo.todoTask;
+        const description = parts.length > 1 ? parts.slice(1).join(' - ') : '';
+        
+        return {
+          id: apiTodo.todoID,
+          title,
+          description,
+          priority: apiTodo.priority,
+          status: apiTodo.isCompleted ? "完了" : "未完了",
+          created_at: apiTodo.updatedAt,
+          updated_at: apiTodo.updatedAt
+        };
+      });
+      setTodos(convertedTodos);
       
       toast.success('ステータスを更新しました');
     } catch (error) {

@@ -22,7 +22,7 @@ export interface Todo {
 }
 
 // APIレスポンスをフロントエンド用Todoに変換する関数
-function convertApiResponseToTodo(apiTodo: TodoResponse): Todo {
+export function convertApiResponseToTodo(apiTodo: TodoResponse): Todo {
   // todoTaskからtitleとdescriptionを抽出（" - "で分割）
   const parts = apiTodo.todoTask.split(' - ');
   const title = parts[0] || apiTodo.todoTask;

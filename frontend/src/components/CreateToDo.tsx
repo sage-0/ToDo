@@ -8,6 +8,7 @@ import { useTodoForm } from "@/hooks/useTodoForm";
 import { PRIORITY_OPTIONS } from "@/constants/todoConstants";
 import { todoApi } from "../api";
 import type { Todo } from "../App";
+import { convertApiResponseToTodo } from "../App";
 
 interface CreateToDoProps {
   todos: Todo[];
@@ -33,18 +34,10 @@ export function CreateToDo({ todos, setTodos }: CreateToDoProps) {
         priority: formData.priority
       });
 
-      // 作成されたTodoをローカル状態に追加
-      const formattedTodo: Todo = {
-        id: newTodo.todoID,
-        title: formData.title,
-        description: formData.description,
-        priority: newTodo.priority,
-        status: newTodo.isCompleted ? "完了" : "未完了",
-        created_at: newTodo.updatedAt,
-        updated_at: newTodo.updatedAt
-      };
-
-      setTodos(prevTodos => [...prevTodos, formattedTodo]);
+      // 作成後、最新のTodoリストを取得
+      const updatedTodos = await todoApi.getAllTodos();
+      const convertedTodos = updatedTodos.map(convertApiResponseToTodo);
+      setTodos(convertedTodos);
 
       toast.success('ToDoが正常に作成されました！', {
         duration: 3000,

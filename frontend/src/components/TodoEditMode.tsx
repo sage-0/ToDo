@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { todoApi } from "../api";
 import type { Todo } from "../App";
+import { convertApiResponseToTodo } from "../App";
 
 interface TodoEditModeProps {
   todos: Todo[];
@@ -14,8 +17,21 @@ export function TodoEditMode({ todos, setTodos }: TodoEditModeProps) {
   const [draggedTodo, setDraggedTodo] = useState<Todo | null>(null);
   const [dragOffset, setDragOffset] = useState(0);
 
-  const handleDeleteTodo = (id: number) => {
-    setTodos(prevTodos => prevTodos.filter(todo => todo.id !== id));
+  const handleDeleteTodo = async (id: number) => {
+    try {
+      // APIでTodoを削除
+      await todoApi.deleteTodo(id);
+      
+      // 削除後、最新のTodoリストを取得して更新
+      const updatedTodos = await todoApi.getAllTodos();
+      const convertedTodos = updatedTodos.map(convertApiResponseToTodo);
+      setTodos(convertedTodos);
+      
+      toast.success('タスクを削除しました');
+    } catch (error) {
+      console.error('タスク削除エラー:', error);
+      toast.error('タスクの削除に失敗しました');
+    }
   };
 
   const handleEditTodo = (todo: Todo) => {
