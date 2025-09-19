@@ -43,10 +43,11 @@ type CreateTableInput struct {
 
 // Legacy types for backward compatibility with existing JSON files
 type CreateTableConfig struct {
-	TableName            string                `json:"TableName"`
-	KeySchema            []KeySchemaElement    `json:"KeySchema"`
-	AttributeDefinitions []AttributeDefinition `json:"AttributeDefinitions"`
-	BillingMode          string               `json:"BillingMode"`
+	TableName               string                `json:"TableName"`
+	KeySchema               []KeySchemaElement    `json:"KeySchema"`
+	AttributeDefinitions    []AttributeDefinition `json:"AttributeDefinitions"`
+	GlobalSecondaryIndexes  []GlobalSecondaryIndex `json:"GlobalSecondaryIndexes,omitempty"`
+	BillingMode             string               `json:"BillingMode"`
 }
 
 type KeySchemaElement struct {
@@ -57,6 +58,16 @@ type KeySchemaElement struct {
 type AttributeDefinition struct {
 	AttributeName string `json:"AttributeName"`
 	AttributeType string `json:"AttributeType"`
+}
+
+type GlobalSecondaryIndex struct {
+	IndexName  string             `json:"IndexName"`
+	KeySchema  []KeySchemaElement `json:"KeySchema"`
+	Projection Projection         `json:"Projection"`
+}
+
+type Projection struct {
+	ProjectionType string `json:"ProjectionType"`
 }
 
 type DropTableConfig struct {
@@ -353,13 +364,53 @@ func (m *MigrationManager) runUpMigration(ctx context.Context, migration Migrati
 		}
 	}
 
-	// テーブル作成
-	_, err = m.client.CreateTable(ctx, &dynamodb.CreateTableInput{
+	// GlobalSecondaryIndexes の変換
+	var globalSecondaryIndexes []types.GlobalSecondaryIndex
+	for _, gsi := range config.GlobalSecondaryIndexes {
+		gsiKeySchema := make([]types.KeySchemaElement, len(gsi.KeySchema))
+		for i, ks := range gsi.KeySchema {
+			keyType := types.KeyTypeHash
+			if ks.KeyType == "RANGE" {
+				keyType = types.KeyTypeRange
+			}
+			gsiKeySchema[i] = types.KeySchemaElement{
+				AttributeName: aws.String(ks.AttributeName),
+				KeyType:       keyType,
+			}
+		}
+
+		projectionType := types.ProjectionTypeAll
+		switch gsi.Projection.ProjectionType {
+		case "KEYS_ONLY":
+			projectionType = types.ProjectionTypeKeysOnly
+		case "INCLUDE":
+			projectionType = types.ProjectionTypeInclude
+		}
+
+		globalSecondaryIndexes = append(globalSecondaryIndexes, types.GlobalSecondaryIndex{
+			IndexName: aws.String(gsi.IndexName),
+			KeySchema: gsiKeySchema,
+			Projection: &types.Projection{
+				ProjectionType: projectionType,
+			},
+		})
+	}
+
+	// テーブル作成入力
+	createTableInput := &dynamodb.CreateTableInput{
 		TableName:            aws.String(config.TableName),
 		KeySchema:            keySchema,
 		AttributeDefinitions: attributeDefinitions,
 		BillingMode:          types.BillingModePayPerRequest,
-	})
+	}
+
+	// GSIがある場合は追加
+	if len(globalSecondaryIndexes) > 0 {
+		createTableInput.GlobalSecondaryIndexes = globalSecondaryIndexes
+	}
+
+	// テーブル作成
+	_, err = m.client.CreateTable(ctx, createTableInput)
 
 	return err
 }

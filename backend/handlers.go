@@ -57,18 +57,88 @@ func SignIn(c *gin.Context) {
 		return
 	}
 
-	// 簡易的な認証処理（実際のアプリケーションでは適切な認証を実装してください）
-	if req.UserName == "user" && req.Password == "password" {
-		c.JSON(http.StatusOK, models.SignInResponse{
-			UserID: "12345", // 実際のユーザーIDを返す
-			Token:  "dummy-token", // 実際のトークンを返す
+	ctx := context.Background()
+
+	// 入力文字列からUUID5でusernameを生成
+	username := models.GenerateUsernameFromInput(req.InputName)
+
+	// ユーザー名でユーザーを検索
+	existingUser, err := userRepo.GetUserByUsername(ctx, username)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, models.ErrorResponse{
+			Error:   "database_error",
+			Message: "Failed to query user",
 		})
-	} else {
+		return
+	}
+
+	if existingUser == nil {
+		// ユーザーが存在しない場合、新しいユーザーを作成
+		hashedPassword, err := userRepo.HashPassword(req.Password)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, models.ErrorResponse{
+				Error:   "password_hash_error",
+				Message: "Failed to hash password",
+			})
+			return
+		}
+
+		userID := models.GenerateUserID()
+		token := models.GenerateToken(userID)
+		
+		newUser := &models.User{
+			UserID:      userID,
+			Username:    username,        // UUID5で生成されたusername
+			InputName:   req.InputName,   // ユーザーが入力した元の文字列
+			Password:    hashedPassword,
+			Token:       token,
+			TokenExpiry: time.Now().Add(24 * time.Hour), // 24時間有効
+		}
+
+		err = userRepo.CreateUser(ctx, newUser)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, models.ErrorResponse{
+				Error:   "user_creation_error",
+				Message: "Failed to create user",
+			})
+			return
+		}
+
+		c.JSON(http.StatusOK, models.SignInResponse{
+			UserID: userID,
+			Token:  token,
+		})
+		return
+	}
+
+	// ユーザーが存在する場合、パスワードを検証
+	if !userRepo.VerifyPassword(existingUser.Password, req.Password) {
 		c.JSON(http.StatusUnauthorized, models.ErrorResponse{
 			Error:   "authentication_failed",
 			Message: "Invalid username or password",
 		})
+		return
 	}
+
+	// 認証成功、新しいトークンを生成
+	token := models.GenerateToken(existingUser.UserID)
+	existingUser.Token = token
+	existingUser.TokenExpiry = time.Now().Add(24 * time.Hour)
+
+	// トークンを更新
+	err = userRepo.CreateUser(ctx, existingUser) // PutItemで更新
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, models.ErrorResponse{
+			Error:   "token_update_error",
+			Message: "Failed to update token",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, models.SignInResponse{
+		UserID: existingUser.UserID,
+		Token:  token,
+	})
 }
 
 func CreateTodo(c *gin.Context) {
@@ -189,6 +259,7 @@ func DeleteTodo(c *gin.Context) {
 			Error:   "missing_user_id",
 			Message: "userID is required",
 		})
+		return
 	}
 
 	todoIDParam := c.Param("id")
@@ -197,6 +268,7 @@ func DeleteTodo(c *gin.Context) {
 			Error:   "missing_todo_id",
 			Message: "todoID is required",
 		})
+		return
 	}
 
 	ctx := context.Background()
@@ -206,6 +278,7 @@ func DeleteTodo(c *gin.Context) {
 			Error:   "database_error",
 			Message: "Failed to delete todo",
 		})
+		return
 	}
 
 	c.Status(http.StatusNoContent)

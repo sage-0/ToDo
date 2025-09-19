@@ -18,14 +18,29 @@ type Todo struct {
 
 type User struct {
 	UserID      string    `json:"userID" dynamodbav:"userID"`
-	UserName    string    `json:"userName" dynamodbav:"userName"`
+	Username    string    `json:"username" dynamodbav:"username"`     // UUID5で生成された一意なusername
+	InputName   string    `json:"inputName" dynamodbav:"inputName"`   // ユーザーが入力した元の文字列
+	Password    string    `json:"-" dynamodbav:"password"`             // JSONには含めない
 	Token       string    `json:"token" dynamodbav:"token"`
 	TokenExpiry time.Time `json:"tokenExpiry" dynamodbav:"tokenExpiry"`
 }
 
-// UUID5生成のヘルパー関数
-func GenerateUserID(namespace uuid.UUID, name string) string {
-	return uuid.NewSHA1(namespace, []byte(name)).String()
+// UUID5生成用の名前空間（固定値）
+var usernameNamespace = uuid.MustParse("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+
+// UUID生成のヘルパー関数
+func GenerateUserID() string {
+	return uuid.New().String()
+}
+
+// ユーザー入力文字列からUUID5でusernameを生成
+func GenerateUsernameFromInput(inputName string) string {
+	return uuid.NewSHA1(usernameNamespace, []byte(inputName)).String()
+}
+
+// JWT トークン生成のヘルパー関数（簡易版）
+func GenerateToken(userID string) string {
+	return "token_" + userID + "_" + uuid.New().String()[:8]
 }
 
 // UUID検証のヘルパー関数
@@ -70,8 +85,8 @@ type GetTodosResponse struct {
 }
 
 type SignInRequest struct {
-	UserName string `json:"userName"`
-	Password string `json:"password"`
+	InputName string `json:"inputName"` // ユーザーが入力した文字列
+	Password  string `json:"password"`
 }
 
 type SignInResponse struct {
