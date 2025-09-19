@@ -2,8 +2,6 @@ package models
 
 import (
 	"time"
-	"github.com/aws/aws-sdk-go-v2/feature/dynamodb/attributevalue"
-	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
 	"github.com/google/uuid"
 )
 
@@ -49,25 +47,7 @@ func (u *User) IsValidUserID() bool {
 	return err == nil
 }
 
-// DynamoDB用の属性値に変換
-func (t *Todo) MarshalMap() (map[string]types.AttributeValue, error) {
-	return attributevalue.MarshalMap(t)
-}
 
-// DynamoDB属性値から構造体に変換
-func (t *Todo) UnmarshalMap(item map[string]types.AttributeValue) error {
-	return attributevalue.UnmarshalMap(item, t)
-}
-
-// DynamoDB用の属性値に変換
-func (u *User) MarshalMap() (map[string]types.AttributeValue, error) {
-	return attributevalue.MarshalMap(u)
-}
-
-// DynamoDB属性値から構造体に変換
-func (u *User) UnmarshalMap(item map[string]types.AttributeValue) error {
-	return attributevalue.UnmarshalMap(item, u)
-}
 
 type CreateTodoRequest struct {
 	TodoTask string `json:"todoTask" binding:"required"`
