@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { authApi } from "../api";
 
 interface SignInPageProps {
-  onSignIn: (token: string, userID: string) => void;
+  onSignIn: (token: string, userID: string, tokenExpiry: string) => void;
 }
 
 export function SignInPage({ onSignIn }: SignInPageProps) {
@@ -25,7 +25,7 @@ export function SignInPage({ onSignIn }: SignInPageProps) {
 
     try {
       const response = await authApi.signIn({ inputName: username, password });
-      onSignIn(response.token, response.userID);
+      onSignIn(response.token, response.userID, response.tokenExpiry);
       navigate('/todos');
     } catch (error) {
       console.error('サインインエラー:', error);

@@ -158,6 +158,7 @@ export interface SignInRequest {
 export interface SignInResponse {
   userID: string;
   token: string;
+  tokenExpiry: string; // ISO 8601 date string
 }
 
 export const authApi = {

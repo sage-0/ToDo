@@ -92,7 +92,7 @@ func SignIn(c *gin.Context) {
 			InputName:   req.InputName,   // ユーザーが入力した元の文字列
 			Password:    hashedPassword,
 			Token:       token,
-			TokenExpiry: time.Now().Add(24 * time.Hour), // 24時間有効
+			TokenExpiry: time.Now().Add(1 * time.Hour), // 1時間有効
 		}
 
 		err = userRepo.CreateUser(ctx, newUser)
@@ -105,8 +105,9 @@ func SignIn(c *gin.Context) {
 		}
 
 		c.JSON(http.StatusOK, models.SignInResponse{
-			UserID: userID,
-			Token:  token,
+			UserID:      userID,
+			Token:       token,
+			TokenExpiry: newUser.TokenExpiry,
 		})
 		return
 	}
@@ -123,7 +124,7 @@ func SignIn(c *gin.Context) {
 	// 認証成功、新しいトークンを生成
 	token := models.GenerateToken(existingUser.UserID)
 	existingUser.Token = token
-	existingUser.TokenExpiry = time.Now().Add(24 * time.Hour)
+	existingUser.TokenExpiry = time.Now().Add(1 * time.Hour)
 
 	// トークンを更新
 	err = userRepo.CreateUser(ctx, existingUser) // PutItemで更新
@@ -136,8 +137,9 @@ func SignIn(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, models.SignInResponse{
-		UserID: existingUser.UserID,
-		Token:  token,
+		UserID:      existingUser.UserID,
+		Token:       token,
+		TokenExpiry: existingUser.TokenExpiry,
 	})
 }
 

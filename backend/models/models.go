@@ -90,6 +90,7 @@ type SignInRequest struct {
 }
 
 type SignInResponse struct {
-	UserID string `json:"userID"`
-	Token  string `json:"token"`
+	UserID      string    `json:"userID"`
+	Token       string    `json:"token"`
+	TokenExpiry time.Time `json:"tokenExpiry"`
 }
