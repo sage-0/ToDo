@@ -24,7 +24,7 @@ export function SignInPage({ onSignIn }: SignInPageProps) {
     setError("");
 
     try {
-      const response = await authApi.signIn({ userName: username, password });
+      const response = await authApi.signIn({ inputName: username, password });
       onSignIn(response.token, response.userID);
       navigate('/todos');
     } catch (error) {

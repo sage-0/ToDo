@@ -151,7 +151,7 @@ export const todoApi = {
 
 // 認証関連のAPI関数
 export interface SignInRequest {
-  userName: string;
+  inputName: string;  // ユーザーが入力した文字列
   password: string;
 }
 
