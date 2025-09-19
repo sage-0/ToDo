@@ -6,7 +6,7 @@ import { LoadingSpinner } from "@/components/ui/loading";
 import { FormField, TextField, TextAreaField, SelectField } from "@/components/form/FormFields";
 import { PageHeader, FormActions } from "@/components/layout/PageComponents";
 import { useTodoEdit } from "@/hooks/useTodoEdit";
-import { PRIORITY_OPTIONS, STATUS_OPTIONS } from "@/constants/todoConstants";
+import { PRIORITY_OPTIONS, STATUS_OPTIONS, TODO_STATUS } from "@/constants/todoConstants";
 import { todoApi } from "../api";
 import type { Todo } from "../App";
 import { convertApiResponseToTodo } from "../App";
@@ -34,7 +34,7 @@ export function EditTask({ todos, setTodos }: EditTaskProps) {
         ? `${formData.title} - ${formData.description}`
         : formData.title;
       
-      const isCompleted = formData.status === "完了";
+      const isCompleted = formData.status === TODO_STATUS.COMPLETED;
       
       await todoApi.updateTodo(todo.id, {
         todoTask,
@@ -54,7 +54,7 @@ export function EditTask({ todos, setTodos }: EditTaskProps) {
           title,
           description,
           priority: apiTodo.priority,
-          status: apiTodo.isCompleted ? "完了" : "未完了",
+          status: apiTodo.isCompleted ? TODO_STATUS.COMPLETED : TODO_STATUS.PENDING,
           created_at: apiTodo.updatedAt,
           updated_at: apiTodo.updatedAt
         };

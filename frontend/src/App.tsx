@@ -8,6 +8,7 @@ import { EditTask } from "./components/EditTask";
 import { SignInPage } from "./components/SignInPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { todoApi, apiClient, authApi, type TodoResponse } from "./api";
+import { PRIORITY, TODO_STATUS } from "./constants/todoConstants";
 import "./index.css";
 
 // 型定義の統一
@@ -15,8 +16,8 @@ export interface Todo {
   id: number;
   title: string;
   description: string;
-  priority: "High" | "Medium" | "Low";
-  status: "未完了" | "完了";
+  priority: typeof PRIORITY[keyof typeof PRIORITY];
+  status: typeof TODO_STATUS[keyof typeof TODO_STATUS];
   created_at: string;
   updated_at: string;
 }
@@ -33,7 +34,7 @@ export function convertApiResponseToTodo(apiTodo: TodoResponse): Todo {
     title,
     description,
     priority: apiTodo.priority,
-    status: apiTodo.isCompleted ? "完了" : "未完了",
+    status: apiTodo.isCompleted ? TODO_STATUS.COMPLETED : TODO_STATUS.PENDING,
     created_at: apiTodo.updatedAt, // 作成日時がないので更新日時を使用
     updated_at: apiTodo.updatedAt
   };

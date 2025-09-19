@@ -6,6 +6,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { todoApi } from "../api";
 import type { Todo } from "../App";
 import { convertApiResponseToTodo } from "../App";
+import { 
+  TODO_STATUS, 
+  PRIORITY_STYLES, 
+  STATUS_STYLES, 
+  UI_CONSTANTS 
+} from "../constants/todoConstants";
 
 interface TodoEditModeProps {
   todos: Todo[];
@@ -44,7 +50,7 @@ export function TodoEditMode({ todos, setTodos }: TodoEditModeProps) {
   };
 
   const handleDragEnd = () => {
-    if (draggedTodo && dragOffset < -100) {
+    if (draggedTodo && dragOffset < UI_CONSTANTS.DRAG_THRESHOLD) {
       // 右から左にドラッグした場合は削除
       handleDeleteTodo(draggedTodo.id);
     }
@@ -63,7 +69,7 @@ export function TodoEditMode({ todos, setTodos }: TodoEditModeProps) {
     };
 
     const handleMouseUp = () => {
-      if (draggedTodo && dragOffset < -100) {
+      if (draggedTodo && dragOffset < UI_CONSTANTS.DRAG_THRESHOLD) {
         handleDeleteTodo(draggedTodo.id);
       }
       setDraggedTodo(null);
@@ -99,86 +105,88 @@ export function TodoEditMode({ todos, setTodos }: TodoEditModeProps) {
             <CardTitle>ToDo編集モード</CardTitle>
           </CardHeader>
           <CardContent>
-            {todos.length === 0 ? (
+            {todos.length === UI_CONSTANTS.EMPTY_LIST_COUNT ? (
               <p className="text-gray-500 text-center py-8">ToDoが登録されていません。</p>
             ) : (
               <div className="space-y-4">
-                {todos.map((todo) => (
-                  <div 
-                    key={todo.id} 
-                    className={`border rounded-lg p-4 shadow-sm transition-all duration-200 cursor-pointer ${
-                      todo.status === '完了' ? 'bg-gray-100' : 'bg-white'
-                    } ${draggedTodo?.id === todo.id ? 'z-10' : ''}`}
-                    style={{
-                      transform: draggedTodo?.id === todo.id ? `translateX(${dragOffset}px)` : 'translateX(0)',
-                      opacity: draggedTodo?.id === todo.id && dragOffset < -50 ? 0.7 : 1
-                    }}
-                    draggable
-                    onDragStart={(e) => handleDragStart(e, todo)}
-                    onDragEnd={handleDragEnd}
-                    onMouseDown={(e) => handleMouseDown(e, todo)}
-                  >
-                    <div className="flex items-start gap-4">
-                      {/* チェックマーク */}
-                      <button
-                        className={`flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all duration-200 ${
-                          todo.status === '完了' 
-                            ? 'bg-green-500 border-green-500 text-white' 
-                            : 'border-gray-300'
-                        }`}
-                        disabled
-                      >
-                        {todo.status === '完了' && (
-                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                          </svg>
-                        )}
-                      </button>
-                      
-                      {/* タスク内容 */}
-                      <div className="flex-1">
-                        <h3 className={`font-semibold text-lg ${todo.status === '完了' ? 'line-through text-gray-500' : ''}`}>
-                          {todo.title}
-                        </h3>
-                        <p className={`mt-1 ${todo.status === '完了' ? 'line-through text-gray-400' : 'text-gray-600'}`}>
-                          {todo.description}
-                        </p>
-                        <div className="flex gap-4 mt-2 text-sm">
-                          <span className={`px-2 py-1 rounded ${
-                            todo.priority === 'High' ? 'bg-red-100 text-red-800' :
-                            todo.priority === 'Medium' ? 'bg-yellow-100 text-yellow-800' :
-                            'bg-green-100 text-green-800'
-                          }`}>
-                            {todo.priority}
-                          </span>
+                {todos.map((todo) => {
+                  const isCompleted = todo.status === TODO_STATUS.COMPLETED;
+                  const isCurrentlyDragged = draggedTodo?.id === todo.id;
+                  const showDeleteHint = isCurrentlyDragged && dragOffset < UI_CONSTANTS.DRAG_DELETE_HINT_THRESHOLD;
+                  
+                  return (
+                    <div 
+                      key={todo.id} 
+                      className={`border rounded-lg p-4 shadow-sm transition-all duration-200 cursor-pointer ${
+                        isCompleted ? STATUS_STYLES.COMPLETED_CONTAINER : STATUS_STYLES.ACTIVE_CONTAINER
+                      } ${isCurrentlyDragged ? 'z-10' : ''}`}
+                      style={{
+                        transform: isCurrentlyDragged ? `translateX(${dragOffset}px)` : 'translateX(0)',
+                        opacity: showDeleteHint ? 0.7 : 1
+                      }}
+                      draggable
+                      onDragStart={(e) => handleDragStart(e, todo)}
+                      onDragEnd={handleDragEnd}
+                      onMouseDown={(e) => handleMouseDown(e, todo)}
+                    >
+                      <div className="flex items-start gap-4">
+                        {/* チェックマーク */}
+                        <button
+                          className={`flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all duration-200 ${
+                            isCompleted
+                              ? 'bg-green-500 border-green-500 text-white' 
+                              : 'border-gray-300'
+                          }`}
+                          disabled
+                        >
+                          {isCompleted && (
+                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                            </svg>
+                          )}
+                        </button>
+                        
+                        {/* タスク内容 */}
+                        <div className="flex-1">
+                          <h3 className={`font-semibold text-lg ${isCompleted ? STATUS_STYLES.COMPLETED_TEXT : ''}`}>
+                            {todo.title}
+                          </h3>
+                          <p className={`mt-1 ${isCompleted ? STATUS_STYLES.COMPLETED_DESCRIPTION : STATUS_STYLES.ACTIVE_DESCRIPTION}`}>
+                            {todo.description}
+                          </p>
+                          <div className="flex gap-4 mt-2 text-sm">
+                            <span className={`px-2 py-1 rounded ${PRIORITY_STYLES[todo.priority as keyof typeof PRIORITY_STYLES]}`}>
+                              {todo.priority}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* 編集・削除ボタン */}
+                        <div className="flex gap-2">
+                          <Button
+                            onClick={() => handleEditTodo(todo)}
+                            className="bg-green-500 hover:bg-green-600 text-white px-4 py-2"
+                          >
+                            編集
+                          </Button>
+                          <Button
+                            onClick={() => handleDeleteTodo(todo.id)}
+                            className="bg-red-500 hover:bg-red-600 text-white px-4 py-2"
+                          >
+                            削除
+                          </Button>
                         </div>
                       </div>
 
-                      {/* 編集・削除ボタン */}
-                      <div className="flex gap-2">
-                        <Button
-                          onClick={() => handleEditTodo(todo)}
-                          className="bg-green-500 hover:bg-green-600 text-white px-4 py-2"
-                        >
-                          編集
-                        </Button>
-                        <Button
-                          onClick={() => handleDeleteTodo(todo.id)}
-                          className="bg-red-500 hover:bg-red-600 text-white px-4 py-2"
-                        >
-                          削除
-                        </Button>
-                      </div>
+                      {/* ドラッグヒント */}
+                      {showDeleteHint && (
+                        <div className="absolute right-4 top-1/2 transform -translate-y-1/2 text-red-500 font-bold">
+                          ← 削除
+                        </div>
+                      )}
                     </div>
-
-                    {/* ドラッグヒント */}
-                    {draggedTodo?.id === todo.id && dragOffset < -50 && (
-                      <div className="absolute right-4 top-1/2 transform -translate-y-1/2 text-red-500 font-bold">
-                        ← 削除
-                      </div>
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </CardContent>

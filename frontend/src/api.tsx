@@ -1,3 +1,5 @@
+import { PRIORITY, TODO_STATUS } from './constants/todoConstants';
+
 const API_BASE_URL = process.env.NODE_ENV === 'production' 
   ? 'https://your-production-api.com' 
   : 'http://localhost:8080';
@@ -84,7 +86,7 @@ export interface TodoResponse {
   todoID: number;
   todoTask: string;
   isCompleted: boolean;
-  priority: "High" | "Medium" | "Low";
+  priority: typeof PRIORITY[keyof typeof PRIORITY];
   updatedAt: string;
 }
 
@@ -98,20 +100,20 @@ export interface FrontendTodo {
   id: number;
   title: string;
   description: string;
-  priority: "High" | "Medium" | "Low";
-  status: "未完了" | "完了";
+  priority: typeof PRIORITY[keyof typeof PRIORITY];
+  status: typeof TODO_STATUS[keyof typeof TODO_STATUS];
   created_at: string;
   updated_at: string;
 }
 
 export interface CreateTodoRequest {
   todoTask: string;
-  priority: "High" | "Medium" | "Low";
+  priority: typeof PRIORITY[keyof typeof PRIORITY];
 }
 
 export interface UpdateTodoRequest {
   todoTask?: string;
-  priority?: "High" | "Medium" | "Low";
+  priority?: typeof PRIORITY[keyof typeof PRIORITY];
   isCompleted?: boolean;
 }
 
